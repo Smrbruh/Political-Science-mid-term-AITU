@@ -1,0 +1,2989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POLITICA — Advanced Political Science Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #06080f;
+  --bg2: #0a0d1a;
+  --bg3: #0f1424;
+  --surface: #131929;
+  --surface2: #1a2340;
+  --border: rgba(120,140,255,0.1);
+  --border2: rgba(120,140,255,0.22);
+  --accent: #6c8cff;
+  --accent2: #b06cff;
+  --accent3: #ff6c8c;
+  --gold: #ffc86c;
+  --green: #6cffc4;
+  --teal: #6ce8ff;
+  --text: #e8eaf6;
+  --text2: #8892b0;
+  --text3: #3d4a6b;
+  --glow: 0 0 30px rgba(108,140,255,0.25);
+  --card-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  --r: 18px;
+  --r2: 26px;
+  --font: 'Inter', sans-serif;
+  --serif: 'Playfair Display', serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+[data-theme="light"] {
+  --bg: #f0f2ff;
+  --bg2: #e8ebff;
+  --bg3: #dde0ff;
+  --surface: #ffffff;
+  --surface2: #f5f6ff;
+  --border: rgba(108,140,255,0.15);
+  --border2: rgba(108,140,255,0.3);
+  --text: #1a1f3a;
+  --text2: #4a5280;
+  --text3: #9aa0c0;
+  --card-shadow: 0 8px 32px rgba(108,140,255,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.4s, color 0.4s;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+/* CANVAS BG */
+#bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.6; }
+
+/* APP LAYOUT */
+#app { position: relative; z-index: 1; display: flex; height: 100vh; overflow: hidden; }
+
+/* SIDEBAR */
+#sidebar {
+  width: 260px;
+  background: rgba(10,13,26,0.85);
+  backdrop-filter: blur(24px);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  z-index: 100;
+  transition: width 0.3s cubic-bezier(0.4,0,0.2,1), transform 0.3s;
+  overflow: hidden;
+}
+
+[data-theme="light"] #sidebar { background: rgba(255,255,255,0.85); }
+
+#sidebar.collapsed { width: 68px; }
+
+.logo-area {
+  padding: 20px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  box-shadow: 0 0 20px rgba(108,140,255,0.4);
+}
+
+.logo-text { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; white-space: nowrap; }
+.logo-text span { color: var(--accent); }
+
+.sidebar-search {
+  padding: 14px 14px 10px;
+  flex-shrink: 0;
+}
+
+.search-wrap {
+  position: relative;
+}
+
+#sideSearch {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 14px 9px 36px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+#sideSearch:focus { border-color: var(--accent); box-shadow: var(--glow); }
+#sideSearch::placeholder { color: var(--text3); }
+
+.search-icon-s {
+  position: absolute;
+  left: 11px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+#searchResults {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0; right: 0;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 6px;
+  z-index: 9999;
+  max-height: 300px;
+  overflow-y: auto;
+  display: none;
+  box-shadow: var(--card-shadow);
+}
+
+#searchResults.show { display: block; }
+
+.sr-item {
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.15s;
+  display: flex; align-items: center; gap: 8px;
+}
+.sr-item:hover { background: var(--surface); }
+.sr-tag { font-size: 9px; padding: 2px 6px; border-radius: 999px; background: rgba(108,140,255,0.15); color: var(--accent); font-weight: 600; flex-shrink: 0; }
+
+.nav-section-label {
+  padding: 10px 18px 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-scroll { flex: 1; overflow-y: auto; padding-bottom: 12px; }
+
+.week-nav {
+  padding: 3px 10px;
+}
+
+.week-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.week-header:hover { background: var(--surface); color: var(--text); }
+.week-header.active { background: rgba(108,140,255,0.12); color: var(--accent); border-color: rgba(108,140,255,0.2); }
+
+.week-num {
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.week-header.active .week-num { background: rgba(108,140,255,0.2); border-color: rgba(108,140,255,0.3); color: var(--accent); }
+
+.week-progress-mini {
+  height: 3px;
+  background: var(--surface2);
+  border-radius: 999px;
+  margin: 0 8px 6px;
+  overflow: hidden;
+}
+
+.week-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 999px;
+  transition: width 0.5s;
+}
+
+.topic-list {
+  margin: 0 4px 4px;
+  display: none;
+}
+
+.topic-list.open { display: block; }
+
+.topic-item {
+  padding: 7px 12px 7px 44px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text3);
+  transition: all 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topic-item:hover { color: var(--text2); background: var(--surface); }
+.topic-item.active { color: var(--accent); background: rgba(108,140,255,0.08); }
+
+.sidebar-bottom {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sb-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  transition: all 0.2s;
+  border: 1px solid transparent;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.sb-btn:hover { background: var(--surface); color: var(--text); border-color: var(--border); }
+.sb-btn.active { background: rgba(108,140,255,0.1); color: var(--accent); }
+
+.sb-icon { font-size: 15px; flex-shrink: 0; width: 18px; text-align: center; }
+
+/* COLLAPSE BTN */
+#collapseBtn {
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  z-index: 200;
+  font-size: 11px;
+  color: var(--text2);
+  transition: all 0.2s;
+}
+#collapseBtn:hover { color: var(--accent); }
+
+/* MAIN CONTENT */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* TOPBAR */
+#topbar {
+  height: 60px;
+  background: rgba(10,13,26,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] #topbar { background: rgba(255,255,255,0.8); }
+
+.breadcrumb {
+  font-size: 13px;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.breadcrumb span { color: var(--text2); }
+.breadcrumb .current { color: var(--text); font-weight: 600; }
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.tb-btn {
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tb-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tb-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; border: none; }
+.tb-btn.primary:hover { transform: translateY(-1px); box-shadow: var(--glow); }
+
+.xp-badge {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  background: rgba(255,200,108,0.1);
+  border: 1px solid rgba(255,200,108,0.25);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  font-family: var(--mono);
+}
+
+/* CONTENT AREA */
+#content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+}
+
+/* PAGES */
+.page { display: none; animation: fadeUp 0.4s ease; }
+.page.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* PAGE HEADERS */
+.ph { margin-bottom: 32px; }
+.ph-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.ph-title {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.ph-title .grad {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.ph-sub { color: var(--text2); font-size: 14px; line-height: 1.6; max-width: 600px; }
+
+/* WEEK OVERVIEW */
+.week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 28px; }
+
+.week-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.week-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--accent-local, var(--accent)) 0%, transparent 70%);
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+.week-card:hover {
+  border-color: var(--border2);
+  transform: translateY(-3px);
+  box-shadow: var(--card-shadow);
+}
+
+.wc-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.wc-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; line-height: 1.3; }
+.wc-pct { font-size: 28px; font-weight: 900; letter-spacing: -1px; color: var(--accent); }
+.wc-sub { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-top: 2px; }
+
+.wc-bar { height: 4px; background: var(--surface2); border-radius: 999px; margin-top: 12px; overflow: hidden; }
+.wc-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 999px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+/* STATS ROW */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 20px;
+  transition: all 0.2s;
+}
+
+.stat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.stat-label { font-family: var(--mono); font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+.stat-val { font-size: 30px; font-weight: 900; letter-spacing: -1.5px; line-height: 1; }
+.stat-change { font-size: 11px; font-family: var(--mono); margin-top: 5px; }
+.up { color: var(--green); }
+.down { color: var(--accent3); }
+.neutral { color: var(--text3); }
+
+/* CONTENT BLOCKS */
+.content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+.content-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: all 0.2s;
+}
+
+.content-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: var(--card-shadow); }
+
+.cc-header {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cc-icon {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.cc-title { font-size: 15px; font-weight: 700; }
+.cc-sub { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-top: 2px; }
+
+.cc-body {
+  padding: 20px 22px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text2);
+  font-family: 'Inter', sans-serif;
+}
+
+.cc-body p { margin-bottom: 12px; }
+.cc-body strong { color: var(--text); }
+.cc-body em { color: var(--accent); font-style: italic; }
+
+.highlight-box {
+  background: rgba(108,140,255,0.07);
+  border: 1px solid rgba(108,140,255,0.18);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 14px 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.hb-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.quote-box {
+  border-left: 3px solid var(--accent2);
+  padding: 14px 18px;
+  margin: 14px 0;
+  background: rgba(176,108,255,0.05);
+  border-radius: 0 12px 12px 0;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.quote-attr {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 6px;
+  font-style: normal;
+  font-family: var(--font);
+}
+
+/* TAGS */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid;
+  font-family: var(--mono);
+}
+
+.tag-blue { background: rgba(108,140,255,0.1); color: var(--accent); border-color: rgba(108,140,255,0.25); }
+.tag-purple { background: rgba(176,108,255,0.1); color: var(--accent2); border-color: rgba(176,108,255,0.25); }
+.tag-gold { background: rgba(255,200,108,0.1); color: var(--gold); border-color: rgba(255,200,108,0.25); }
+.tag-green { background: rgba(108,255,196,0.1); color: var(--green); border-color: rgba(108,255,196,0.25); }
+.tag-red { background: rgba(255,108,140,0.1); color: var(--accent3); border-color: rgba(255,108,140,0.25); }
+.tag-teal { background: rgba(108,232,255,0.1); color: var(--teal); border-color: rgba(108,232,255,0.25); }
+
+/* TOPIC SECTIONS */
+.topic-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.ts-header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-bottom: 1px solid var(--border);
+}
+
+.ts-header:hover { background: rgba(108,140,255,0.04); }
+
+.ts-icon {
+  width: 32px; height: 32px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.ts-title { font-size: 15px; font-weight: 700; }
+.ts-meta { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-top: 2px; }
+.ts-arrow { margin-left: auto; color: var(--text3); transition: transform 0.3s; }
+.ts-header.open .ts-arrow { transform: rotate(90deg); }
+
+.ts-body {
+  padding: 20px 22px;
+  display: none;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text2);
+}
+
+.ts-body.show { display: block; animation: fadeUp 0.3s ease; }
+
+/* FLASHCARD SECTION */
+.fc-wrap {
+  perspective: 1200px;
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  height: 400px;
+  cursor: pointer;
+}
+
+.fc-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.4,0,0.2,1);
+}
+
+.fc-inner.flipped { transform: rotateY(180deg); }
+
+.fc-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--r2);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border: 1px solid;
+}
+
+.fc-front {
+  background: var(--surface2);
+  border-color: var(--border2);
+}
+
+.fc-back {
+  background: linear-gradient(135deg, rgba(108,140,255,0.08), rgba(176,108,255,0.06));
+  border-color: rgba(108,140,255,0.3);
+  transform: rotateY(180deg);
+}
+
+.fc-week-tag {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  background: rgba(108,140,255,0.1);
+  border: 1px solid rgba(108,140,255,0.2);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+
+.fc-q {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  max-width: 560px;
+}
+
+.fc-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+
+.fc-a {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+  max-width: 540px;
+  font-family: 'Inter', sans-serif;
+}
+
+.fc-hint {
+  position: absolute;
+  bottom: 20px;
+  font-size: 12px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+
+.fc-controls {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.fc-btn {
+  padding: 11px 24px;
+  border-radius: 12px;
+  border: 1px solid;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 7px;
+}
+
+.fc-btn-hard { background: rgba(255,108,140,0.1); border-color: rgba(255,108,140,0.3); color: var(--accent3); }
+.fc-btn-hard:hover { background: rgba(255,108,140,0.2); transform: translateY(-2px); }
+.fc-btn-med { background: rgba(255,200,108,0.1); border-color: rgba(255,200,108,0.3); color: var(--gold); }
+.fc-btn-med:hover { background: rgba(255,200,108,0.2); transform: translateY(-2px); }
+.fc-btn-easy { background: rgba(108,255,196,0.1); border-color: rgba(108,255,196,0.3); color: var(--green); }
+.fc-btn-easy:hover { background: rgba(108,255,196,0.2); transform: translateY(-2px); }
+.fc-btn-flip { background: rgba(108,140,255,0.1); border-color: rgba(108,140,255,0.3); color: var(--accent); }
+.fc-btn-flip:hover { background: rgba(108,140,255,0.2); box-shadow: var(--glow); transform: translateY(-2px); }
+
+.fc-stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 28px; }
+
+.fc-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.filter-btn {
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn:hover, .filter-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(108,140,255,0.08); }
+
+.fc-done {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.fc-progress-bar {
+  height: 5px;
+  background: var(--surface2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.fc-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 999px;
+  transition: width 0.5s;
+}
+
+/* QUIZ */
+.quiz-mode-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 24px; }
+.quiz-mode-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 24px 20px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+.quiz-mode-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--card-shadow); }
+.qmc-icon { font-size: 32px; margin-bottom: 12px; }
+.qmc-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.qmc-sub { font-size: 12px; color: var(--text2); font-family: var(--mono); }
+
+.quiz-container { max-width: 700px; margin: 0 auto; }
+
+.quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+.quiz-track { flex: 1; height: 4px; background: var(--surface2); border-radius: 999px; margin: 0 20px; overflow: hidden; }
+.quiz-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 999px; transition: width 0.5s; }
+
+.quiz-q-card {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r2);
+  padding: 36px;
+  margin-bottom: 20px;
+}
+
+.quiz-q-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.q-diff {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.qd-e { background: rgba(108,255,196,0.15); color: var(--green); }
+.qd-m { background: rgba(255,200,108,0.15); color: var(--gold); }
+.qd-h { background: rgba(255,108,140,0.15); color: var(--accent3); }
+
+.quiz-q { font-size: 20px; font-weight: 700; line-height: 1.5; }
+.quiz-options { display: flex; flex-direction: column; gap: 10px; }
+
+.q-option {
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 12px;
+}
+
+.q-option:hover { border-color: var(--accent); background: rgba(108,140,255,0.05); }
+.q-option.correct { border-color: var(--green); background: rgba(108,255,196,0.08); color: var(--green); }
+.q-option.wrong { border-color: var(--accent3); background: rgba(255,108,140,0.08); color: var(--accent3); }
+.q-option.selected { border-color: var(--accent2); background: rgba(176,108,255,0.08); }
+
+.opt-letter {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.quiz-explanation {
+  margin-top: 14px;
+  padding: 14px 18px;
+  background: rgba(108,140,255,0.06);
+  border: 1px solid rgba(108,140,255,0.15);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.7;
+  display: none;
+}
+
+.quiz-next {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 18px;
+  display: none;
+}
+
+.quiz-next:hover { transform: translateY(-2px); box-shadow: var(--glow); }
+
+/* KNOWLEDGE GRAPH */
+#graphCanvas {
+  width: 100%;
+  border-radius: var(--r2);
+  border: 1px solid var(--border);
+  background: rgba(6,8,15,0.8);
+  display: block;
+  cursor: grab;
+}
+#graphCanvas:active { cursor: grabbing; }
+
+.graph-controls { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.graph-info {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 20px 24px;
+  margin-top: 14px;
+  display: none;
+}
+
+.gi-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.gi-body { font-size: 14px; color: var(--text2); line-height: 1.7; }
+
+/* TIMELINE */
+.timeline {
+  position: relative;
+  padding-left: 30px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--accent), var(--accent2), transparent);
+}
+
+.tl-item {
+  position: relative;
+  margin-bottom: 28px;
+  animation: fadeUp 0.5s ease;
+}
+
+.tl-dot {
+  position: absolute;
+  left: -25px;
+  top: 6px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.tl-era {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.tl-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.tl-body { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* IDEOLOGY CHART */
+.ideology-chart {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.ideo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  transition: all 0.2s;
+}
+.ideo-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+.ideo-name { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+.ideo-bar-wrap { margin: 8px 0; }
+.ideo-bar-label { font-size: 11px; color: var(--text3); font-family: var(--mono); display: flex; justify-content: space-between; margin-bottom: 4px; }
+.ideo-bar { height: 6px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+.ideo-bar-fill { height: 100%; border-radius: 999px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+/* MORAL FOUNDATIONS DIAGRAM */
+.mf-grid {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.mf-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 12px;
+  text-align: center;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.mf-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow); }
+.mf-icon { font-size: 28px; margin-bottom: 8px; }
+.mf-name { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.mf-desc { font-size: 11px; color: var(--text3); line-height: 1.5; }
+
+/* FOCUS MODE */
+#focusOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6,8,15,0.97);
+  z-index: 9000;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+#focusOverlay.show { display: flex; animation: fadeUp 0.4s ease; }
+
+.focus-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 16px;
+  transition: all 0.2s;
+}
+
+.focus-close:hover { color: var(--text); }
+.focus-content {
+  max-width: 720px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.focus-title { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 20px; }
+
+/* ADAPTIVE LEARNING */
+.adapt-card {
+  background: linear-gradient(135deg, rgba(108,140,255,0.08), rgba(176,108,255,0.05));
+  border: 1px solid rgba(108,140,255,0.2);
+  border-radius: var(--r);
+  padding: 22px 24px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.adapt-card:hover { border-color: var(--accent); transform: translateX(4px); }
+.adapt-icon { font-size: 28px; flex-shrink: 0; }
+.adapt-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.adapt-sub { font-size: 12px; color: var(--text2); font-family: var(--mono); }
+.adapt-action { margin-left: auto; color: var(--accent); font-size: 18px; flex-shrink: 0; }
+
+/* MODAL / TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 12px 22px;
+  font-size: 13px;
+  font-family: var(--mono);
+  color: var(--text);
+  z-index: 9999;
+  opacity: 0;
+  transition: all 0.3s;
+  pointer-events: none;
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* PROGRESS WHEEL */
+.progress-wheel {
+  position: relative;
+  width: 80px; height: 80px;
+  flex-shrink: 0;
+}
+
+.progress-wheel svg { transform: rotate(-90deg); }
+.progress-wheel-text {
+  position: absolute;
+  inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: var(--mono);
+  color: var(--accent);
+}
+
+/* WEEK QUICK ACTIONS */
+.quick-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+
+/* SEPARATOR */
+.sep { height: 1px; background: var(--border); margin: 24px 0; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 60px 20px; color: var(--text3); }
+.empty-icon { font-size: 48px; margin-bottom: 14px; }
+.empty-title { font-size: 18px; font-weight: 700; color: var(--text2); margin-bottom: 8px; }
+
+/* GRID HELPERS */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+/* KBD */
+kbd { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .week-grid, .stats-row, .fc-stats-row { grid-template-columns: 1fr 1fr; }
+  .mf-grid { grid-template-columns: repeat(3,1fr); }
+  .content-grid, .g2 { grid-template-columns: 1fr; }
+  .quiz-mode-grid { grid-template-columns: 1fr; }
+  #content { padding: 16px; }
+}
+
+@media (max-width: 640px) {
+  .week-grid, .stats-row, .fc-stats-row, .g3, .g4 { grid-template-columns: 1fr; }
+  .ideology-chart { grid-template-columns: 1fr; }
+}
+
+/* NEON CURSOR EFFECT */
+.cursor-glow {
+  position: fixed;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(108,140,255,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  transition: left 0.15s ease, top 0.15s ease;
+  transform: translate(-50%, -50%);
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<div id="app">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div style="position:relative">
+      <button id="collapseBtn" onclick="toggleSidebar()">⇄</button>
+    </div>
+
+    <div class="logo-area">
+      <div class="logo-icon">⚖</div>
+      <div>
+        <div class="logo-text"><span>POLI</span>TICA</div>
+        <div style="font-size:10px;color:var(--text3);font-family:var(--mono)">Political Science AI</div>
+      </div>
+    </div>
+
+    <div class="sidebar-search">
+      <div class="search-wrap">
+        <span class="search-icon-s">⌕</span>
+        <input type="text" id="sideSearch" placeholder="Search concepts..." oninput="handleSearch(this.value)" onfocus="showSR()" onblur="setTimeout(hideSR,200)">
+        <div id="searchResults"></div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Curriculum</div>
+
+    <div class="nav-scroll" id="navScroll">
+      <div class="week-nav" id="wNav"></div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sb-btn" onclick="navigate('flashcards')" id="sb-fc">
+        <span class="sb-icon">🃏</span><span>Flashcards</span>
+      </div>
+      <div class="sb-btn" onclick="navigate('quiz')" id="sb-quiz">
+        <span class="sb-icon">🧪</span><span>Quiz Engine</span>
+      </div>
+      <div class="sb-btn" onclick="navigate('graph')" id="sb-graph">
+        <span class="sb-icon">🕸</span><span>Knowledge Graph</span>
+      </div>
+      <div class="sb-btn" onclick="navigate('analytics')" id="sb-analytics">
+        <span class="sb-icon">📊</span><span>Analytics</span>
+      </div>
+      <div class="sb-btn" onclick="toggleTheme()" id="sb-theme">
+        <span class="sb-icon">🌙</span><span>Dark Mode</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="topbar">
+      <div class="breadcrumb">
+        <span>POLITICA</span>
+        <span>›</span>
+        <span class="current" id="breadcrumb-text">Home</span>
+      </div>
+      <div class="topbar-right">
+        <div class="xp-badge">⚡ <span id="xpDisplay">0</span> XP</div>
+        <button class="tb-btn" onclick="openFocus()">🎯 Focus Mode</button>
+        <button class="tb-btn primary" onclick="navigate('flashcards')">Study Now →</button>
+      </div>
+    </div>
+
+    <div id="content">
+
+      <!-- HOME PAGE -->
+      <div class="page active" id="page-home">
+        <div class="ph">
+          <div class="ph-eyebrow">Advanced Learning Platform</div>
+          <div class="ph-title">Master <span class="grad">Political Science</span></div>
+          <div class="ph-sub">5 weeks of structured content — from Aristotle to modern power theory — with AI-powered learning, interactive graphs, and adaptive review.</div>
+        </div>
+
+        <div class="week-grid" id="homeWeekGrid"></div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Cards Mastered</div>
+            <div class="stat-val" style="color:var(--accent)" id="h-mastered">0</div>
+            <div class="stat-change up" id="h-mastered-sub">↑ 0 this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Quiz Accuracy</div>
+            <div class="stat-val" style="color:var(--gold)" id="h-accuracy">—</div>
+            <div class="stat-change neutral">all-time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Cards Due</div>
+            <div class="stat-val" style="color:var(--accent2)" id="h-due">0</div>
+            <div class="stat-change neutral">for review</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Streak</div>
+            <div class="stat-val" style="color:var(--gold)" id="h-streak">0🔥</div>
+            <div class="stat-change neutral">days</div>
+          </div>
+        </div>
+
+        <div class="g2">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;font-family:var(--mono)">Quick Actions</div>
+            <div style="display:flex;flex-direction:column;gap:10px;" id="homeQuickActions"></div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;font-family:var(--mono)">Adaptive Learning</div>
+            <div id="homeAdaptive"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK PAGES -->
+      <div class="page" id="page-week1"></div>
+      <div class="page" id="page-week2"></div>
+      <div class="page" id="page-week3"></div>
+      <div class="page" id="page-week4"></div>
+      <div class="page" id="page-week5"></div>
+
+      <!-- FLASHCARDS PAGE -->
+      <div class="page" id="page-flashcards">
+        <div class="ph">
+          <div class="ph-eyebrow">Spaced Repetition</div>
+          <div class="ph-title">Flashcard <span class="grad">Arena</span></div>
+          <div class="ph-sub">SM-2 algorithm • Adaptive difficulty • Memory tracking</div>
+        </div>
+        <div class="fc-filter" id="fcFilter"></div>
+        <div class="fc-stats-row">
+          <div class="stat-card"><div class="stat-label">Queue</div><div class="stat-val accent-text" id="fc-queue" style="color:var(--accent)">0</div><div class="stat-change neutral">remaining</div></div>
+          <div class="stat-card"><div class="stat-label">Correct</div><div class="stat-val" style="color:var(--green)" id="fc-correct">0</div><div class="stat-change neutral">this session</div></div>
+          <div class="stat-card"><div class="stat-label">Accuracy</div><div class="stat-val" style="color:var(--gold)" id="fc-acc">—</div><div class="stat-change neutral">session</div></div>
+          <div class="stat-card"><div class="stat-label">Streak</div><div class="stat-val" style="color:var(--accent2)" id="fc-streak-val">0</div><div class="stat-change neutral">correct</div></div>
+        </div>
+        <div class="fc-progress-bar"><div class="fc-progress-fill" id="fcProgressFill" style="width:0%"></div></div>
+        <div id="fcArena"></div>
+      </div>
+
+      <!-- QUIZ PAGE -->
+      <div class="page" id="page-quiz">
+        <div class="ph">
+          <div class="ph-eyebrow">Knowledge Testing</div>
+          <div class="ph-title">Quiz <span class="grad">Engine</span></div>
+          <div class="ph-sub">Per-week testing • Adaptive difficulty • Instant feedback</div>
+        </div>
+        <div id="quizBody"></div>
+      </div>
+
+      <!-- GRAPH PAGE -->
+      <div class="page" id="page-graph">
+        <div class="ph">
+          <div class="ph-eyebrow">Interactive Concept Map</div>
+          <div class="ph-title">Knowledge <span class="grad">Graph</span></div>
+          <div class="ph-sub">Click nodes to explore concepts • Drag to pan • Scroll to zoom</div>
+        </div>
+        <div class="graph-controls">
+          <button class="tb-btn" onclick="graphZoom(1.2)">+ Zoom</button>
+          <button class="tb-btn" onclick="graphZoom(0.8)">- Zoom</button>
+          <button class="tb-btn" onclick="resetGraph()">↺ Reset</button>
+          <button class="tb-btn" onclick="togglePhysics()">⚙ Physics</button>
+          <div style="margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--text3);padding:7px 12px;">Drag • Scroll • Click</div>
+        </div>
+        <canvas id="graphCanvas" height="600"></canvas>
+        <div class="graph-info" id="graphInfo">
+          <div class="gi-title" id="giTitle"></div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;" id="giTags"></div>
+          <div class="gi-body" id="giBody"></div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS PAGE -->
+      <div class="page" id="page-analytics">
+        <div class="ph">
+          <div class="ph-eyebrow">Learning Intelligence</div>
+          <div class="ph-title">Your <span class="grad">Analytics</span></div>
+          <div class="ph-sub">Comprehensive overview of your learning progress</div>
+        </div>
+        <div id="analyticsBody"></div>
+      </div>
+
+    </div><!-- /content -->
+  </div>
+</div>
+
+<!-- FOCUS MODE -->
+<div id="focusOverlay">
+  <div class="focus-close" onclick="closeFocus()">✕</div>
+  <div class="focus-content" id="focusContent">
+    <div class="focus-title" id="focusTitle"></div>
+    <div id="focusBody"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ====================================================================
+// DATA — 5 WEEKS OF POLITICAL SCIENCE CONTENT
+// ====================================================================
+
+const WEEKS = [
+  {
+    id: 'week1',
+    num: 1,
+    title: 'Political Science as a Science',
+    subtitle: 'Foundations, Methods & History of Thought',
+    color: '#6c8cff',
+    icon: '🏛️',
+    topics: [
+      {
+        id: 'w1t1',
+        title: 'What is Political Science?',
+        icon: '🔬',
+        tags: ['foundation', 'methodology'],
+        body: `<p>Political science is the systematic study of <strong>politics, government, and power</strong> — examining how societies organize themselves, make collective decisions, and distribute resources and authority.</p>
+        <div class="highlight-box"><div class="hb-title">Definition</div>Political science analyzes political behavior, institutions, processes, and ideas using both qualitative and quantitative methods derived from the broader scientific tradition.</div>
+        <p>As a discipline, it bridges philosophy, history, economics, sociology, and law. Its foundational questions are: <em>Who governs?</em> <em>By what right?</em> <em>For whose benefit?</em></p>
+        <div class="quote-box">"Man is by nature a political animal."<div class="quote-attr">— Aristotle, Politics (350 BCE)</div></div>
+        <p><strong>The establishment of political science</strong> as a formal academic discipline occurred in the late 19th century. Columbia University established the first American School of Political Science in 1880. The discipline broke from moral philosophy and jurisprudence to pursue empirical, systematic study.</p>`
+      },
+      {
+        id: 'w1t2',
+        title: 'Scientific Methods in Political Science',
+        icon: '⚗️',
+        tags: ['methodology', 'empiricism'],
+        body: `<p>Political science employs diverse methodological approaches:</p>
+        <div class="highlight-box"><div class="hb-title">Key Methods</div>
+        <strong>Comparative Method</strong>: Comparing political systems across countries (e.g., comparing democratic transitions in Eastern Europe vs. Latin America).<br><br>
+        <strong>Case Study</strong>: Deep analysis of a single case (e.g., the 2003 Iraq War decision-making).<br><br>
+        <strong>Statistical/Quantitative</strong>: Regression analysis of voting behavior, survey data.<br><br>
+        <strong>Experimental</strong>: Field experiments on voter turnout (e.g., GOTV interventions).<br><br>
+        <strong>Qualitative/Interpretive</strong>: Discourse analysis, ethnography, process tracing.</div>
+        <p><strong>Real Example — The Polity IV Dataset</strong>: Scholars coded every country from -10 (autocracy) to +10 (democracy) over 200 years, enabling quantitative testing of the "democratic peace" theory — that democracies rarely go to war with each other.</p>
+        <p><strong>The Replication Crisis</strong>: Like psychology, political science faced scrutiny when many findings couldn't be replicated, pushing the field toward preregistration and open data.</p>`
+      },
+      {
+        id: 'w1t3',
+        title: 'Politics Everywhere: Sports, Culture & Society',
+        icon: '⚽',
+        tags: ['applied politics', 'culture'],
+        body: `<p>Politics permeates every domain of social life — a key insight of political science is that power relations exist wherever humans organize collectively.</p>
+        <div class="highlight-box"><div class="hb-title">Sports as Politics</div>
+        <strong>1936 Berlin Olympics</strong>: Nazi Germany used the Games for propaganda; Jesse Owens' victories challenged Aryan supremacy claims.<br><br>
+        <strong>1968 Mexico City Black Power Salute</strong>: Tommie Smith and John Carlos raised fists in protest — political expression at its most visceral.<br><br>
+        <strong>Boycotts</strong>: 1980 Moscow Olympics (US boycott) and 1984 Los Angeles (Soviet boycott) transformed sport into Cold War geopolitics.<br><br>
+        <strong>Football as statecraft</strong>: Qatar's World Cup 2022 — soft power, labor rights, and national branding.<br><br>
+        <strong>Kazakhstan Football</strong>: The KFF's EU affiliation (UEFA) over Asian (AFC) reflects geopolitical orientation.</div>
+        <p><strong>Cultural Politics</strong>: Language policies, state-sponsored art, censorship, national holidays — all are instruments of political power. Gramsci's concept of <em>cultural hegemony</em> shows how ruling classes maintain dominance through culture, not just force.</p>`
+      },
+      {
+        id: 'w1t4',
+        title: 'Ancient Political Thought: Plato & Aristotle',
+        icon: '🏺',
+        tags: ['ancient', 'philosophy', 'Plato', 'Aristotle'],
+        body: `<p>Western political philosophy begins in Athens in the 5th–4th centuries BCE, shaped by the Peloponnesian War (431–404 BCE), the trial of Socrates (399 BCE), and the rise of Macedon.</p>
+        <div class="highlight-box"><div class="hb-title">Plato (428–348 BCE) — The Republic</div>
+        <strong>Core argument</strong>: Justice in the state mirrors justice in the soul. The ideal state has three classes: Philosopher-Kings (reason), Warriors (spirit), Producers (appetite).<br><br>
+        <strong>Forms of government</strong>: Aristocracy → Timocracy → Oligarchy → Democracy → Tyranny (cycle of decay).<br><br>
+        <strong>The Allegory of the Cave</strong>: Politicians who mistake shadows for reality — only philosophers who escape the cave can govern justly.<br><br>
+        <strong>Critique of democracy</strong>: The mob is swayed by rhetoric and appetite; democracy inevitably produces tyrants.</div>
+        <div class="highlight-box"><div class="hb-title">Aristotle (384–322 BCE) — Politics</div>
+        <strong>Political science as science</strong>: Aristotle collected 158 constitutions to study politics empirically — an early comparative method.<br><br>
+        <strong>The Polis</strong>: Humans are "political animals" — the city-state is our natural environment. Outside it: only beasts or gods.<br><br>
+        <strong>Classification of regimes</strong>: Rule by One (Monarchy/Tyranny), Few (Aristocracy/Oligarchy), Many (Polity/Democracy).<br><br>
+        <strong>The "middle way"</strong>: The mixed constitution (Polity), dominated by the middle class, is most stable.<br><br>
+        <strong>vs. Plato</strong>: Aristotle rejected the ideal state — politics must work with human nature as it is, not as we wish it to be.</div>
+        <div class="quote-box">"The city is prior in nature to the household and to the individual."<div class="quote-attr">— Aristotle, Politics</div></div>`
+      },
+      {
+        id: 'w1t5',
+        title: 'Medieval: Thomas Aquinas & Christian Political Thought',
+        icon: '⛪',
+        tags: ['medieval', 'Aquinas', 'theology'],
+        body: `<p>Medieval political thought synthesized Christian theology with classical philosophy, particularly Aristotle (whose works were rediscovered through Arabic translation).</p>
+        <div class="highlight-box"><div class="hb-title">Thomas Aquinas (1225–1274)</div>
+        <strong>Natural Law Theory</strong>: Law is hierarchical — Eternal Law (God's reason), Natural Law (human reason's participation in eternal law), Human/Positive Law, Divine Law (Scripture).<br><br>
+        <strong>Legitimate authority</strong>: Political authority comes ultimately from God but is mediated through natural law. Tyrants who violate natural law forfeit legitimacy.<br><br>
+        <strong>Best regime</strong>: A mixed constitution — monarchy, aristocracy, and popular elements — inspired by Aristotle.<br><br>
+        <strong>Church-State relations</strong>: Temporal power serves spiritual ends. When they conflict, spiritual authority is superior.</div>
+        <p><strong>The Problem of Universals</strong>: Nominalism vs. Realism had political implications — if universal categories (like "mankind") don't exist, only individuals do — this challenged both Church authority and feudal hierarchy.</p>
+        <p><strong>The Papal-Imperial Conflict</strong>: Pope vs. Holy Roman Emperor — who holds supreme authority? This 300-year conflict (Investiture Controversy to Conciliarism) drove medieval political theory.</p>`
+      },
+      {
+        id: 'w1t6',
+        title: 'Renaissance & Early Modern: Machiavelli to Hobbes',
+        icon: '🗡️',
+        tags: ['Renaissance', 'Machiavelli', 'Hobbes', 'social contract'],
+        body: `<p>The Renaissance broke from theological political thought. The discovery of ancient texts, the Protestant Reformation, the rise of nation-states, and new worlds reshaped political imagination.</p>
+        <div class="highlight-box"><div class="hb-title">Niccolò Machiavelli (1469–1527) — The Prince</div>
+        <strong>Realism</strong>: Politics must deal with humans as they are — selfish, fickle, ungrateful — not as they ought to be.<br><br>
+        <strong>Virtù and Fortuna</strong>: Political success requires virtú (skill, energy, audacity) to master fortuna (chance).<br><br>
+        <strong>The Lion and the Fox</strong>: A prince must combine the strength of the lion with the cunning of the fox.<br><br>
+        <strong>"Better feared than loved"</strong>: If you cannot be both, fear is safer — love is conditional, fear is not.</div>
+        <div class="highlight-box"><div class="hb-title">Thomas Hobbes (1588–1679) — Leviathan</div>
+        <strong>State of Nature</strong>: Without government, life is "solitary, poor, nasty, brutish, and short." War of all against all.<br><br>
+        <strong>Social Contract</strong>: Individuals surrender natural freedom to a sovereign (the Leviathan) in exchange for security.<br><br>
+        <strong>Absolute sovereignty</strong>: The sovereign cannot be limited — division of power recreates the state of nature.</div>
+        <p><strong>John Locke (1632–1704)</strong> revised Hobbes: the state of nature is inconvenient but not war; the social contract is revocable; natural rights (life, liberty, property) cannot be surrendered; government has a trust that can be broken.</p>`
+      }
+    ]
+  },
+  {
+    id: 'week2',
+    num: 2,
+    title: 'History of Political Thought',
+    subtitle: 'Ancient East to Kazakh Thought',
+    color: '#b06cff',
+    icon: '📜',
+    topics: [
+      {
+        id: 'w2t1',
+        title: 'Ancient Eastern Political Thought',
+        icon: '🏯',
+        tags: ['ancient east', 'Confucianism', 'Legalism'],
+        body: `<p>Non-Western political traditions developed independently alongside Greek philosophy, often with strikingly different premises and priorities.</p>
+        <div class="highlight-box"><div class="hb-title">Chinese Political Thought</div>
+        <strong>Confucius (551–479 BCE)</strong>: Social harmony through ritual, hierarchy, and moral self-cultivation. The ruler must model virtue — when the ruler is virtuous, the people follow. Governance is ethical leadership, not law.<br><br>
+        <strong>Legalism (Shang Yang, Han Fei)</strong>: Opposite of Confucianism — humans are selfish; only strict law, reward, and punishment work. The Qin dynasty unified China (221 BCE) using Legalist principles.<br><br>
+        <strong>Taoism (Laozi)</strong>: The best government governs least — "wu wei" (non-action). Centralized control disrupts natural harmony.<br><br>
+        <strong>Mencius (372–289 BCE)</strong>: Extended Confucius — human nature is innately good; tyrannical rulers lose the "Mandate of Heaven" and may legitimately be overthrown.</div>
+        <div class="highlight-box"><div class="hb-title">Indian & Persian Thought</div>
+        <strong>Kautilya / Arthashastra (c. 300 BCE)</strong>: India's "Machiavelli" — ruthlessly practical statecraft. Seven elements of the state; the mandala theory of international relations (neighbors are enemies, neighbors of neighbors are allies).<br><br>
+        <strong>Persian concept of Kingship</strong>: The king as cosmic axis — divine mandate, but moral accountability. Cyrus the Great's cylinder (539 BCE) — early human rights declaration.</div>`
+      },
+      {
+        id: 'w2t2',
+        title: 'Antique & Hellenistic World',
+        icon: '🏛️',
+        tags: ['stoicism', 'Rome', 'Cicero'],
+        body: `<p>After Alexander the Great's conquests (334–323 BCE), Greek political philosophy adapted to larger, multi-ethnic empires — the polis gave way to the cosmopolis.</p>
+        <div class="highlight-box"><div class="hb-title">Stoicism & Cosmopolitanism</div>
+        <strong>Zeno of Citium (334–262 BCE)</strong> founded Stoicism: all humans share reason (logos), making us citizens of a world-city (cosmopolis). Natural law is universal — no Greek/barbarian distinction.<br><br>
+        This idea was revolutionary: it cut across ethnic and class lines, anticipating modern human rights theory.</div>
+        <div class="highlight-box"><div class="hb-title">Roman Political Thought</div>
+        <strong>Cicero (106–43 BCE)</strong>: Synthesized Greek philosophy with Roman practical politics. <em>De Re Publica</em> — the ideal state is mixed (consuls, senate, assemblies). Natural law is universal, above positive law.<br><br>
+        <strong>Polybius (200–118 BCE)</strong>: The Roman constitution's success comes from its mixed nature — consul (monarchy), senate (aristocracy), assemblies (democracy) balance each other. Anticipates Montesquieu's separation of powers.<br><br>
+        <strong>Roman Law</strong>: <em>Ius civile</em> (citizen law), <em>ius gentium</em> (law of peoples), <em>ius naturale</em> (natural law) — foundations of Western legal tradition.</div>`
+      },
+      {
+        id: 'w2t3',
+        title: 'Middle Ages, Renaissance & Modern Era',
+        icon: '🔮',
+        tags: ['Locke', 'Rousseau', 'Montesquieu', 'Kant'],
+        body: `<p>From the Reformation through the Enlightenment, political thought underwent a fundamental transformation — from God-centered to human-centered, from custom to reason.</p>
+        <div class="highlight-box"><div class="hb-title">The Enlightenment Titans</div>
+        <strong>Montesquieu (1689–1755)</strong>: The Spirit of the Laws — government type determined by climate, geography, culture. Separation of powers into executive, legislative, judicial — to prevent tyranny.<br><br>
+        <strong>Jean-Jacques Rousseau (1712–1778)</strong>: The Social Contract — "Man is born free, but everywhere he is in chains." The General Will (volonté générale) represents the common good, not merely majority opinion. Direct democracy; private property is the source of inequality.<br><br>
+        <strong>Immanuel Kant (1724–1804)</strong>: "Perpetual Peace" — republican constitutions, a league of nations, and cosmopolitan law can eliminate war. The categorical imperative in politics: act only on principles you'd universalize.<br><br>
+        <strong>Mary Wollstonecraft (1759–1797)</strong>: A Vindication of the Rights of Woman — Enlightenment rights must extend to women; male tyranny in the home mirrors political tyranny.</div>`
+      },
+      {
+        id: 'w2t4',
+        title: 'Kazakh Political Thought',
+        icon: '🦅',
+        tags: ['Kazakhstan', 'Akhanov', 'nomadic thought'],
+        body: `<p>Kazakh political thought developed within a distinctive nomadic-steppe tradition, shaped by tribal structures, oral literature, the zhuz system, and successive encounters with the Mongol, Dzungar, Russian, and Soviet empires.</p>
+        <div class="highlight-box"><div class="hb-title">Classical Kazakh Political Ideas</div>
+        <strong>Bi system</strong>: The bi (judge-sage) was the supreme political-legal authority in nomadic society. Figures like Tole Bi, Kazybek Bi, and Aiteke Bi — the "Three Biys" who unified the Kazakh zhuz against the Dzungars in 1710.<br><br>
+        <strong>Abai Kunanbayev (1845–1904)</strong>: Kazakhstan's great poet-philosopher criticized tribal disunity, called for education and enlightenment, warned against laziness and flattery. His "Words of Edification" (Qara Söz) contain sophisticated political philosophy emphasizing justice, reason, and moral accountability of leaders.<br><br>
+        <strong>Shoqan Ualikhanov (1835–1865)</strong>: First Kazakh academic scholar; documented Kazakh culture while serving Russian imperial science; navigated the complex politics of colonial knowledge production.<br><br>
+        <strong>Alash Movement (1917–1920)</strong>: The Kazakh national autonomy movement during the Russian Revolution. Intelligentsia-led, seeking constitutional democracy and Kazakh statehood. Suppressed by the Bolsheviks; its leaders were executed in Stalinist purges.</div>
+        <p><strong>Contemporary</strong>: Kazakhstan's political thought navigates between the Soviet legacy, nationalist revival, Central Asian regionalism, and integration into global institutions — a unique post-colonial synthesis.</p>`
+      }
+    ]
+  },
+  {
+    id: 'week3',
+    num: 3,
+    title: 'Moral Foundations of Politics',
+    subtitle: 'Ethics, Psychology & Justice',
+    color: '#ff6c8c',
+    icon: '⚖️',
+    topics: [
+      {
+        id: 'w3t1',
+        title: "Haidt's 5 Moral Foundations",
+        icon: '🧠',
+        tags: ['moral psychology', 'Haidt', 'political psychology'],
+        body: `<p>Jonathan Haidt's Moral Foundations Theory (2004) argues that human moral intuitions — and political ideologies — are built on <strong>five (later six) innate psychological foundations</strong>.</p>
+        <div class="highlight-box"><div class="hb-title">The Five Foundations</div>
+        <strong>1. Care/Harm</strong>: Evolved to protect children. Triggers compassion and cruelty aversion. Liberals weight this heavily.<br><br>
+        <strong>2. Fairness/Cheating</strong>: Evolved from reciprocal altruism. Concerns justice, rights, cheating. Both liberals and conservatives value, but differently — liberals = equal outcomes; conservatives = proportionality.<br><br>
+        <strong>3. Loyalty/Betrayal</strong>: Evolved from tribal coalitions. Valorizes group solidarity; condemns traitors. Conservatives weight more heavily.<br><br>
+        <strong>4. Authority/Subversion</strong>: Evolved from hierarchical social structures. Concerns respect, tradition, leadership. Conservatives weight more heavily.<br><br>
+        <strong>5. Sanctity/Degradation</strong>: Evolved from disease avoidance. Concerns purity, sacredness, disgust. Strongly conservative.</div>
+        <p><strong>Political implication</strong>: Liberals build morality primarily on Care and Fairness. Conservatives use all five foundations — this is why they often talk past each other. Haidt argues neither is wrong; they're emphasizing different real moral concerns.</p>
+        <div class="quote-box">"The righteous mind is like a tongue with six taste receptors."<div class="quote-attr">— Jonathan Haidt, The Righteous Mind (2012)</div></div>`
+      },
+      {
+        id: 'w3t2',
+        title: 'The Banality of Evil: Eichmann & Arendt',
+        icon: '😶',
+        tags: ['Arendt', 'evil', 'obedience', 'Holocaust'],
+        body: `<p>Hannah Arendt's coverage of the 1961 Eichmann trial in Jerusalem produced one of political philosophy's most controversial concepts: the <em>banality of evil</em>.</p>
+        <div class="highlight-box"><div class="hb-title">Adolf Eichmann (1906–1962)</div>
+        SS Lieutenant Colonel, architect of the Holocaust's logistics. Captured by Mossad in Argentina, tried in Israel for crimes against humanity.<br><br>
+        Arendt expected a monster. She found: an ordinary bureaucrat. Eichmann insisted he was just following orders, doing his job, obeying the law. He showed no remorse but also no hatred — he lacked the imaginative capacity to think from another's perspective.</div>
+        <div class="highlight-box"><div class="hb-title">Arendt's Thesis: Eichmann in Jerusalem (1963)</div>
+        Evil doesn't require evil intentions — it requires the <strong>absence of thinking</strong>. Bureaucratic systems can mobilize ordinary people for extraordinary horror when:<br>
+        1. Personal responsibility is diffused through hierarchy<br>
+        2. The system normalizes the task<br>
+        3. Victims are dehumanized through bureaucratic abstraction<br>
+        4. Individuals stop exercising independent moral judgment</div>
+        <p><strong>Contemporary relevance</strong>: Arendt's insight applies to drone warfare operators, corporate misconduct, bureaucratic state violence, and institutional racism — wherever ordinary people participate in harmful systems without "thinking."</p>`
+      },
+      {
+        id: 'w3t3',
+        title: 'Classic Experiments: Milgram, Stanford & Universe 25',
+        icon: '🧫',
+        tags: ['Milgram', 'Stanford Prison', 'social psychology', 'obedience'],
+        body: `<p>Three landmark experiments illuminated the relationship between human psychology and political behavior — with disturbing implications.</p>
+        <div class="highlight-box"><div class="hb-title">Milgram Obedience Experiment (1961–1962)</div>
+        Yale psychologist Stanley Milgram tested: how far will ordinary Americans obey authority to harm others?<br><br>
+        <strong>Setup</strong>: Participants instructed to administer electric shocks (up to 450V "Danger: Severe Shock") to a "learner" (confederate) for wrong answers.<br><br>
+        <strong>Result</strong>: 65% of participants delivered the maximum shock. The experimenter's authority ("Please continue. The experiment requires you to continue") overrode moral discomfort.<br><br>
+        <strong>Political lesson</strong>: Ordinary citizens can be mobilized to harm others through institutional authority, perceived legitimacy, and incremental escalation.</div>
+        <div class="highlight-box"><div class="hb-title">Stanford Prison Experiment (1971)</div>
+        Philip Zimbardo randomly assigned 24 students to "guards" or "prisoners." Within 6 days: guards became sadistic, prisoners became traumatized and passive. Zimbardo stopped the experiment early.<br><br>
+        <strong>Lesson</strong>: Roles, situations, and power structures shape behavior more than individual character — the "situationist" critique of dispositionism.</div>
+        <div class="highlight-box"><div class="hb-title">Universe 25 — Mouse Utopia (1968–1972)</div>
+        John Calhoun created a mouse paradise (unlimited food, no predators). Population peaked then collapsed entirely.<br>
+        Phases: Growth → Stagnation → Social pathology (violence, withdrawal, sexuality collapse) → Extinction.<br><br>
+        <strong>Political parallel</strong>: Resource abundance without social purpose produces social disintegration — a critique of purely materialist political theory.</div>`
+      },
+      {
+        id: 'w3t4',
+        title: 'Political Ideologies: Marxism, Capitalism, Socialism',
+        icon: '🏴',
+        tags: ['Marxism', 'capitalism', 'socialism', 'ideology'],
+        body: `<p>The three dominant political-economic ideologies of modernity each offer a different answer to the fundamental question: <em>How should we organize collective economic and political life?</em></p>
+        <div class="highlight-box"><div class="hb-title">Marxism (Karl Marx, 1818–1883)</div>
+        <strong>Historical Materialism</strong>: History is driven by class struggle over the means of production. Feudalism → Capitalism → Socialism → Communism.<br><br>
+        <strong>Capitalism's contradictions</strong>: Exploitation (surplus value), alienation, commodity fetishism, and periodic crises will eventually produce proletarian revolution.<br><br>
+        <strong>The Communist Manifesto (1848)</strong>: "Workers of the world, unite! You have nothing to lose but your chains."<br><br>
+        <strong>Soviet distortion</strong>: Leninism, Stalinism, Maoism — "actually existing socialism" diverged dramatically from Marx's vision, producing totalitarianism.</div>
+        <div class="highlight-box"><div class="hb-title">Capitalism</div>
+        Private ownership, free markets, price signals, competition. From Smith's "invisible hand" to Hayek's spontaneous order to Friedman's monetarism.<br><br>
+        <strong>Liberal capitalism</strong>: Keynesian regulation, welfare states, mixed economies.<br>
+        <strong>Neoliberal capitalism</strong>: Deregulation, privatization, globalization (Thatcher, Reagan, Washington Consensus).</div>
+        <div class="highlight-box"><div class="hb-title">Socialism</div>
+        Spectrum: Social democracy (Nordic model — market + strong welfare state) to democratic socialism (social ownership) to libertarian socialism.<br><br>
+        <strong>Key distinction</strong>: Social democracy works within capitalism to tame it; socialism aims to transcend it.</div>`
+      },
+      {
+        id: 'w3t5',
+        title: 'Theories of Justice: Rawls, Nozick, Sandel',
+        icon: '⚖️',
+        tags: ['Rawls', 'Nozick', 'Sandel', 'justice', 'liberalism'],
+        body: `<p>Three towering political philosophers, all at Harvard simultaneously in the 1970s–80s, debated the meaning of justice — producing arguments that define contemporary political theory.</p>
+        <div class="highlight-box"><div class="hb-title">John Rawls (1921–2002) — A Theory of Justice (1971)</div>
+        <strong>The Veil of Ignorance</strong>: To determine fair principles, imagine designing society without knowing your position in it — your class, gender, race, talents.<br><br>
+        <strong>Two Principles</strong>: (1) Equal basic liberties for all. (2) Social/economic inequalities must be arranged to benefit the least advantaged (Difference Principle).<br><br>
+        <strong>Implication</strong>: Justifies redistributive welfare state — inequalities only acceptable if they benefit the worst-off.</div>
+        <div class="highlight-box"><div class="hb-title">Robert Nozick (1938–2002) — Anarchy, State, and Utopia (1974)</div>
+        <strong>Libertarian response to Rawls</strong>: People have inviolable rights; redistribution is "taxation is forced labor."<br><br>
+        <strong>Entitlement Theory</strong>: Just holdings are determined by just acquisition and voluntary exchange — not end-state distribution patterns.<br><br>
+        <strong>Wilt Chamberlain argument</strong>: If a million fans voluntarily give Chamberlain 25 cents each, who can complain he has $250,000?</div>
+        <div class="highlight-box"><div class="hb-title">Michael Sandel (b. 1953) — Justice: What's the Right Thing to Do?</div>
+        <strong>Communitarian critique</strong>: Rawls' "unencumbered self" is a fiction — we are constituted by our communities, traditions, and roles. There is no view from nowhere.<br><br>
+        <strong>Civic virtue</strong>: Justice requires deliberation about the good life — markets shouldn't govern everything (trolley problems applied to organ markets, surrogate motherhood).</div>`
+      }
+    ]
+  },
+  {
+    id: 'week4',
+    num: 4,
+    title: 'Political Power',
+    subtitle: 'Nature, Legitimacy & Structures',
+    color: '#6ce8ff',
+    icon: '👁',
+    topics: [
+      {
+        id: 'w4t1',
+        title: 'The Nature & Types of Political Power',
+        icon: '⚡',
+        tags: ['power', 'authority', 'coercion'],
+        body: `<p>Power is political science's central concept — yet also one of its most contested. How we define power determines what we study and what solutions we propose.</p>
+        <div class="highlight-box"><div class="hb-title">Classic Definitions</div>
+        <strong>Weber</strong>: Power (Macht) = "the ability to carry out one's will despite resistance." Authority (Herrschaft) = power recognized as legitimate.<br><br>
+        <strong>Dahl (Pluralism)</strong>: A has power over B to the extent A can get B to do something B would otherwise not do. Power is observable in decision-making.<br><br>
+        <strong>Bachrach & Baratz — 2nd Face</strong>: Power operates through non-decision-making — keeping issues off the agenda entirely (mobilization of bias).<br><br>
+        <strong>Lukes — 3rd Face (Radical)</strong>: The most insidious power shapes desires — making people want what the powerful want them to want (ideological power, hegemony).<br><br>
+        <strong>Foucault</strong>: Power is not possessed but exercised; it is relational, dispersed through discourses, institutions, and disciplines. "Power/knowledge" — knowledge production is always a power relation.</div>
+        <div class="highlight-box"><div class="hb-title">Types of Power</div>
+        <strong>Hard Power</strong>: Military and economic coercion<br>
+        <strong>Soft Power</strong> (Nye): Attraction through culture, values, diplomacy<br>
+        <strong>Smart Power</strong>: Combining hard and soft<br>
+        <strong>Structural Power</strong>: Control over key global systems (finance, technology, knowledge)</div>`
+      },
+      {
+        id: 'w4t2',
+        title: 'Legitimacy: Max Weber\'s Three Types',
+        icon: '👑',
+        tags: ['Weber', 'legitimacy', 'authority'],
+        body: `<p>Max Weber's typology of legitimate authority (Herrschaft) remains the foundational framework for understanding why people obey political power.</p>
+        <div class="highlight-box"><div class="hb-title">Weber's Three Pure Types of Legitimate Authority</div>
+        <strong>1. Traditional Authority</strong>: Legitimacy derived from immemorial tradition — "it has always been thus." The chief, the monarch, the feudal lord. Personal loyalty to the person, not the office. Stability in the past.<br><br>
+        <strong>2. Charismatic Authority</strong>: Legitimacy derived from extraordinary personal qualities — divine mission, heroism, prophetic power. Revolutionary; unstable; requires "routinization" to survive the leader.<br>
+        Examples: Muhammad, Napoleon, Hitler, Khomeini, Chavez.<br><br>
+        <strong>3. Rational-Legal Authority</strong>: Legitimacy derived from impersonal rules and procedures. You obey the law, not the person. Modern bureaucracy is its purest expression. Weber saw this as modernity's defining feature.</div>
+        <div class="quote-box">"The state is a human community that (successfully) claims the monopoly of the legitimate use of physical force within a given territory."<div class="quote-attr">— Max Weber, "Politics as a Vocation" (1919)</div></div>
+        <p><strong>Legitimacy crisis</strong>: When a government loses legitimacy, it faces revolution or collapse. The state still has force, but force without legitimacy is expensive and fragile — it breeds resistance rather than compliance.</p>
+        <p><strong>Contemporary relevance</strong>: Hybrid regimes (electoral authoritarianism) maintain formal rational-legal structures while operating through patronage and charismatic leader cults — a deliberate manipulation of Weber's categories.</p>`
+      },
+      {
+        id: 'w4t3',
+        title: 'Power Structure in Kazakhstan',
+        icon: '🏔️',
+        tags: ['Kazakhstan', 'authoritarianism', 'post-Soviet'],
+        body: `<p>Kazakhstan represents one of Central Asia's most studied cases of post-Soviet political development — combining rapid economic modernization with authoritarian political consolidation.</p>
+        <div class="highlight-box"><div class="hb-title">The Nazarbayev System (1991–2019)</div>
+        <strong>Foundational structure</strong>: Presidential "super-presidentialism" — the president controls executive, judicial appointment, key legislative matters, and security services.<br><br>
+        <strong>Elite structure</strong>: Patrimonial networks — clan affiliations (particularly Elder Zhuz), family business interests (the "presidential family"), and technocratic-loyalist cabinet.<br><br>
+        <strong>Legitimacy mix</strong> (Weberian): Traditional (Kazakh elder authority, national father "Elbasy" status), Charismatic (independence founder mythology), Rational-Legal (formal constitution, elections).<br><br>
+        <strong>Soft power tools</strong>: Astana/Nur-Sultan architectural modernization, EXPO 2017, international mediation (Syria peace talks), FIFA-hosting bids.<br><br>
+        <strong>The January 2022 Crisis (Qantar)</strong>: Protests over LPG prices escalated to challenges against the regime. President Tokayev invited CSTO forces — political transition accelerated, Nazarbayev's influence reduced.</div>
+        <p><strong>Scholarly debate</strong>: Is Kazakhstan on a path toward liberalization ("modernization theory") or toward consolidating authoritarian stability ("authoritarian learning")? The evidence remains mixed.</p>`
+      }
+    ]
+  },
+  {
+    id: 'week5',
+    num: 5,
+    title: 'Leadership & Elites',
+    subtitle: 'Elite Theory, Charisma & Political Cults',
+    color: '#ffc86c',
+    icon: '👤',
+    topics: [
+      {
+        id: 'w5t1',
+        title: 'Elite Theory: Mosca, Pareto & Michels',
+        icon: '🎯',
+        tags: ['elite theory', 'Mosca', 'Pareto', 'Michels'],
+        body: `<p>Elite theory challenges both Marxism and liberal democracy with a sobering empirical claim: <em>all societies are ruled by minorities, regardless of formal political structure.</em></p>
+        <div class="highlight-box"><div class="hb-title">Gaetano Mosca (1858–1941) — The Ruling Class</div>
+        All societies are divided into a "political class" (elite) that rules and a "political mass" that is ruled. The ruling class justifies its rule through a "political formula" — the ideology that makes minority rule seem legitimate (divine right, popular sovereignty, etc.).<br><br>
+        Elites are organized; masses are not — this structural fact, not conspiracy, explains elite dominance.</div>
+        <div class="highlight-box"><div class="hb-title">Vilfredo Pareto (1848–1923) — The Mind and Society</div>
+        "History is a graveyard of aristocracies." Elites inevitably degenerate and are replaced by counter-elites — the "circulation of elites."<br><br>
+        Two types of elites: <strong>Lions</strong> (rule by force, tradition, authority) and <strong>Foxes</strong> (rule by cunning, manipulation, coalition). Stable societies cycle between them.<br><br>
+        Pareto's "residues" and "derivations" — real motivations vs. the rationalizations people offer for their behavior.</div>
+        <div class="highlight-box"><div class="hb-title">Robert Michels (1876–1936) — Iron Law of Oligarchy</div>
+        Even democratic organizations inevitably develop oligarchic leadership. Organization requires specialization; specialization creates experts; experts gain power; power corrupts democratic accountability.<br><br>
+        "Who says organization, says oligarchy." Even socialist parties — dedicated to democracy — produced oligarchic leaders. A devastating finding for left-wing politics.</div>`
+      },
+      {
+        id: 'w5t2',
+        title: 'Leadership Styles & Types',
+        icon: '🌟',
+        tags: ['leadership', 'Burns', 'Bass', 'transformational'],
+        body: `<p>Political leadership theory has moved from "great man" theories (leaders are born) to situational, transformational, and relational frameworks.</p>
+        <div class="highlight-box"><div class="hb-title">Classical Typologies</div>
+        <strong>Weber</strong>: Traditional, Charismatic, Rational-Legal leadership — mirrors his authority types.<br><br>
+        <strong>Burns (1978) — Transforming Leadership</strong>:<br>
+        <em>Transactional</em>: Exchange-based — votes for policies, loyalty for patronage. Short-term, self-interest.<br>
+        <em>Transformational</em>: Elevates followers' moral awareness; works toward collective purpose; inspires sacrifice for a larger cause. Lincoln, Gandhi, Mandela.</div>
+        <div class="highlight-box"><div class="hb-title">Contemporary Frameworks</div>
+        <strong>Situational Leadership</strong> (Hersey & Blanchard): Effective leaders adapt style to followers' maturity and task demands.<br><br>
+        <strong>Servant Leadership</strong>: Leaders exist to serve followers and community — power as stewardship (Greenleaf). Contrasts with domination models.<br><br>
+        <strong>Distributed/Adaptive Leadership</strong>: Leadership as a systemic property of organizations, not individual heroism (Heifetz). Complex problems require mobilizing collective intelligence, not top-down solutions.</div>
+        <p><strong>Gender and Leadership</strong>: Research challenges masculine leadership norms — female leaders often score higher on transformational dimensions; stereotypes create double-bind challenges (powerful women seen as unlikeable, likeable women seen as weak).</p>`
+      },
+      {
+        id: 'w5t3',
+        title: 'Cult of Personality: Hitler, Stalin, Kim, Berdymukhamedov',
+        icon: '🎭',
+        tags: ['authoritarianism', 'cult of personality', 'propaganda'],
+        body: `<p>The political "cult of personality" is a systematic, state-sponsored glorification of a living political leader that blurs the line between politics and religion.</p>
+        <div class="highlight-box"><div class="hb-title">Anatomy of a Personality Cult</div>
+        Ubiquitous imagery (portraits, statues, currency); controlled media narrative; historical revisionism; total identification of leader with nation ("I am France"); punishment for disrespect; manufactured public adoration through rallies, education, art; elimination of rivals and independent institutions.</div>
+        <div class="highlight-box"><div class="hb-title">Case Studies</div>
+        <strong>Adolf Hitler (1933–1945)</strong>: The Führerprinzip — absolute submission to the leader's will as national salvation. Goebbels' propaganda ministry perfected modern cult construction. The Nuremberg Rallies as quasi-religious ritual. Result: total state, genocide, catastrophic war.<br><br>
+        <strong>Joseph Stalin (1924–1953)</strong>: "Stalin is the Lenin of today." Personality cult intensified after WWII — "Generalissimo," savior of the nation. Reality: purges, Gulag, artificial famine. Khrushchev's "Secret Speech" (1956) denounced the cult posthumously.<br><br>
+        <strong>Kim Jong-un / Kim Dynasty (1948–present)</strong>: The most extreme living personality cult. Three generations of divine leadership mythology; Juche ideology; complete information isolation; public displays of emotion scripted and monitored.<br><br>
+        <strong>Gurbanguly Berdymukhamedov — Turkmenistan</strong>: Self-styled "Arkadag" (Protector). Renamed months after himself and father; golden rotating statues; state-mandated praise poetry; systematic isolation and repression. A post-Soviet extreme.</div>
+        <p><strong>Arendt's analysis</strong>: Totalitarian cults require active participation, not passive acceptance — citizens are complicit in their own domination through performed loyalty.</p>`
+      },
+      {
+        id: 'w5t4',
+        title: 'Elites in Kazakhstan: Structure & Dynamics',
+        icon: '🏢',
+        tags: ['Kazakhstan elites', 'post-Soviet', 'oligarchy'],
+        body: `<p>Kazakhstan's elite structure reflects the intersection of Soviet institutional inheritance, Kazakh traditional social organization, petroleum wealth, and post-1991 state formation.</p>
+        <div class="highlight-box"><div class="hb-title">Elite Formation in Kazakhstan</div>
+        <strong>Nomenklatura inheritance</strong>: Post-Soviet elites initially came from Soviet-era party and industrial management. Privatization in the 1990s created "oligarchic" wealth through insider connections.<br><br>
+        <strong>Zhuz-clan networks</strong>: Despite official multiethnic civic nationalism, the Elder Zhuz (particularly the Shapyrashy tribe — Nazarbayev's origin) has been disproportionately represented in top positions.<br><br>
+        <strong>The "Family"</strong>: Nazarbayev's extended family and in-laws controlled major sectors — banking (Halyk), media, telecommunications. Eldest daughter Dariga Nazarbayeva held Senate Speaker position.<br><br>
+        <strong>Business-political elite</strong>: Key figures like Timur Kulibayev (energy sector), Alexander Mashkevich (mining/industry) — operating at the intersection of state power and private accumulation.</div>
+        <div class="highlight-box"><div class="hb-title">Post-Qantar Realignment (2022–)</div>
+        The January 2022 events enabled President Tokayev to systematically reduce the Nazarbayev family's formal positions while maintaining system continuity. Karim Massimov (former PM, NSC chief) arrested. This represents elite circulation within the system, not systemic change — consistent with Pareto's model.</div>`
+      }
+    ]
+  }
+];
+
+// ====================================================================
+// FLASHCARDS DATA
+// ====================================================================
+const FLASHCARDS = [
+  // WEEK 1
+  { id:'f1', week:1, q:'What does Aristotle mean by "Man is a political animal"?', a:'Humans are by nature social and political — the polis (city-state) is our natural environment, not an artificial construct. Outside it live only beasts or gods. Political organization fulfills our essential nature and enables the good life (eudaimonia).', diff:'easy' },
+  { id:'f2', week:1, q:"Explain Plato's Allegory of the Cave and its political meaning.", a:"Prisoners in a cave mistake shadows on a wall for reality. A philosopher escapes, sees the sun (the Form of the Good), but risks death returning to tell the others. Politically: most people mistake appearances for political truth; only philosopher-kings who've seen the Good can govern justly.", diff:'medium' },
+  { id:'f3', week:1, q:"What are Hobbes' three key concepts in Leviathan?", a:"(1) State of Nature: without government, life is 'solitary, poor, nasty, brutish, and short' — a war of all against all. (2) Social Contract: people surrender rights to a sovereign for security. (3) Absolute Sovereignty: the Leviathan (sovereign) cannot be limited or revolution results.", diff:'medium' },
+  { id:'f4', week:1, q:'What was Machiavelli\'s "virtue" (virtù) and why did it matter?', a:"Virtù is not moral virtue but political excellence — the capacity for decisive action, cunning, and energy needed to master fortuna (chance/circumstance). The Prince needs virtù of the lion (force) and the fox (cunning) to succeed. Machiavelli separated politics from ethics.", diff:'medium' },
+  { id:'f5', week:1, q:"What is Aquinas's Natural Law hierarchy?", a:'Four-level hierarchy: (1) Eternal Law — God\'s rational plan for all creation. (2) Natural Law — human reason\'s participation in Eternal Law (the moral law we can discover by reason). (3) Human/Positive Law — actual laws societies create. (4) Divine Law — Scripture. Human law derives legitimacy from Natural Law.', diff:'hard' },
+  { id:'f6', week:1, q:"What is the comparative method in political science? Give an example.", a:"Comparing political systems, policies, or outcomes across different cases to identify patterns and causal relationships. Example: Arend Lijphart compared Westminster vs. Consensus democracies across 36 countries to show consensus systems produce better policy outcomes (Patterns of Democracy, 1999).", diff:'easy' },
+  { id:'f7', week:1, q:"What is Gramsci's concept of cultural hegemony?", a:"Antonio Gramsci argued ruling classes maintain dominance not just through force but through cultural hegemony — the dominance of their worldview in media, education, religion, and common sense. The ruled consent to their own subordination because they've internalized the ruling ideology.", diff:'hard' },
+  // WEEK 2
+  { id:'f8', week:2, q:'What is Confucius\'s core political philosophy?', a:"Governance as moral leadership: the ruler must embody virtue (ren — benevolence, li — ritual propriety) to inspire order. 'If you govern correctly, who will dare not to be correct?' Social harmony through hierarchy and relationships (ruler-subject, father-son, husband-wife) — not law, but moral example.", diff:'easy' },
+  { id:'f9', week:2, q:"What is Kautilya's mandala theory of international relations?", a:"From the Arthashastra (c. 300 BCE): states exist in concentric rings of interest. Your immediate neighbor is likely your enemy (competing for adjacent territory). Your neighbor's neighbor is your natural ally (enemy of your enemy). This geometric model of international relations anticipates modern balance-of-power theory.", diff:'hard' },
+  { id:'f10', week:2, q:"What was the Alash Orda movement?", a:"Kazakh autonomy movement (1917–1920) led by educated Kazakh intelligentsia (Alikhan Bukeikhanov, Ahmed Baitursynov) during the Russian Revolution. Sought democratic national autonomy for the Kazakh steppe. Briefly established Alash Autonomy (1917–1920) before suppression by the Bolsheviks; its leaders were later executed in Stalinist purges.", diff:'medium' },
+  { id:'f11', week:2, q:"What is Rousseau's 'General Will'?", a:"The General Will (volonté générale) is not the sum of individual preferences (the 'Will of All') but what is genuinely in the common interest — what citizens would want if they reasoned clearly and impartially. It is always right but can be mistaken about. The state's task is to realize the General Will, even forcing people to be free.", diff:'hard' },
+  { id:'f12', week:2, q:"What is Montesquieu's separation of powers?", a:"From The Spirit of the Laws (1748): liberty requires dividing government into executive (enforces laws), legislative (makes laws), and judicial (interprets laws) branches — each with ability to check the others. This prevents tyranny by ensuring no single person or body has total power. Directly influenced the US Constitution.", diff:'easy' },
+  // WEEK 3
+  { id:'f13', week:3, q:"What are Haidt's 5 moral foundations?", a:"(1) Care/Harm — protect from suffering. (2) Fairness/Cheating — reciprocity and justice. (3) Loyalty/Betrayal — group solidarity. (4) Authority/Subversion — respect for hierarchy and tradition. (5) Sanctity/Degradation — purity and disgust responses. Liberals weight 1&2 heavily; conservatives use all five.", diff:'easy' },
+  { id:'f14', week:3, q:"What is Arendt's 'banality of evil'?", a:"Coined after covering the Eichmann trial: evil doesn't require evil intentions — it requires the absence of thinking. Eichmann was an ordinary bureaucrat who participated in genocide through obedience to authority, bureaucratic role-following, and inability to think from others' perspectives. Moral horror can be banal and administrative.", diff:'medium' },
+  { id:'f15', week:3, q:"What did Milgram's experiment prove?", a:"65% of ordinary Americans would administer potentially fatal electric shocks to strangers when instructed by an authority figure. Demonstrated: (1) people dramatically underestimate obedience to authority; (2) institutional authority, perceived legitimacy, and incremental escalation can override personal morality; (3) 'just following orders' is a real and powerful mechanism.", diff:'medium' },
+  { id:'f16', week:3, q:"What is Rawls' Veil of Ignorance?", a:"A thought experiment for designing just principles: imagine you must choose the rules of society without knowing your position in it — your class, race, gender, talents, or values. Behind this 'veil of ignorance,' rational people would choose: (1) equal basic liberties, and (2) inequalities only if they benefit the worst-off (Difference Principle).", diff:'medium' },
+  { id:'f17', week:3, q:"What is Nozick's Entitlement Theory of Justice?", a:"Justice in holdings depends on how they were acquired, not their pattern of distribution. Three principles: (1) Justice in acquisition — how things enter ownership. (2) Justice in transfer — voluntary exchange. (3) Rectification — correcting past injustice. Redistribution violates rights — 'taxation is forced labor.' Libertarian alternative to Rawls.", diff:'hard' },
+  { id:'f18', week:3, q:"What is the 'Iron Law of Oligarchy' (Michels)?", a:"Robert Michels observed that even democratic and socialist organizations inevitably develop oligarchic leadership. Organization requires specialization → experts emerge → experts gain power → accountability to members decays. 'Who says organization, says oligarchy.' No formal democratic structure can fully resist this tendency.", diff:'medium' },
+  { id:'f19', week:3, q:"What lessons does Universe 25 (the Mouse Utopia) offer for politics?", a:"John Calhoun's experiment showed that material abundance alone doesn't produce social wellbeing — without meaningful challenges, social roles, and purpose, even in paradise, social structure collapses into withdrawal, violence, and extinction. Political lesson: humans need meaningful activity and social connection, not merely material provision (critique of purely materialist utopias).", diff:'hard' },
+  // WEEK 4
+  { id:'f20', week:4, q:"Explain Weber's three types of legitimate authority.", a:"(1) Traditional: authority from custom and tradition — 'it has always been thus' (tribal chiefs, monarchs). (2) Charismatic: authority from extraordinary personal qualities — divine mission, heroism (prophets, revolutionary leaders). (3) Rational-Legal: authority from impersonal rules and procedures — you obey the office, not the person (modern bureaucracy, democracy).", diff:'easy' },
+  { id:'f21', week:4, q:"What is Lukes' 'third dimension of power'?", a:"Steven Lukes' radical view: the most potent power operates by shaping preferences — making people want what power wants them to want. It's not about winning conflicts (1st face) or keeping issues off the agenda (2nd face), but preventing conflict altogether by shaping consciousness, desires, and what's conceivable as political. Relates to Gramsci's hegemony and Foucault's discourse.", diff:'hard' },
+  { id:'f22', week:4, q:"What is 'soft power' (Joseph Nye)?", a:"Soft power is the ability to get what you want through attraction rather than coercion or payment. Sources: cultural appeal (Hollywood, K-pop), political values (democracy, human rights), and legitimate foreign policy. Contrasted with 'hard power' (military and economic pressure). The US exercised enormous soft power through the Cold War. China actively cultivates soft power through Confucius Institutes, BRI narrative, etc.", diff:'easy' },
+  { id:'f23', week:4, q:"What was the Qantar (January 2022) crisis in Kazakhstan?", a:"Protests began over doubled LPG fuel prices but rapidly escalated to anti-government demonstrations. President Tokayev invoked CSTO mutual defense treaty — first such invocation — bringing Russian-led forces. Dozens killed. Former NSC chief Karim Massimov arrested for treason. Tokayev used crisis to reduce Nazarbayev family influence and consolidate his own power in the 'New Kazakhstan' narrative.", diff:'medium' },
+  // WEEK 5
+  { id:'f24', week:5, q:"What is Pareto's 'circulation of elites'?", a:"Vilfredo Pareto: 'History is a graveyard of aristocracies.' All elites eventually degenerate (become complacent, closed, decadent) and are replaced by counter-elites who rise from below. The cycle perpetuates: Lions (force-based elites) replace Foxes (cunning-based elites) and vice versa. Social stability depends on this circulation — blocking it causes violent revolution.", diff:'medium' },
+  { id:'f25', week:5, q:"What is Burns' distinction between transactional and transformational leadership?", a:"Transactional leadership: exchange-based — votes for policies, loyalty for patronage, short-term self-interest of both leader and follower. Transformational leadership: elevates followers' moral awareness and motivations toward collective purpose beyond self-interest; produces genuine social change; identifies with followers' highest aspirations. Gandhi, Lincoln, Mandela as examples.", diff:'easy' },
+  { id:'f26', week:5, q:"What are the key features of a political personality cult?", a:"(1) Ubiquitous imagery — portraits, statues, currency. (2) Media control — only sanctioned narrative. (3) Historical revisionism — leader credited with national achievements. (4) Identification of leader with nation. (5) Ritualized public adoration — rallies, mandatory displays. (6) Punishment for dissent or insufficient enthusiasm. (7) Manufactured mythology — divine or quasi-divine qualities.", diff:'easy' },
+  { id:'f27', week:5, q:"What is Mosca's 'political formula'?", a:"Gaetano Mosca: every ruling class justifies its rule through a 'political formula' — the dominant ideology that makes minority rule appear legitimate and natural to the masses. Examples: divine right of kings, popular sovereignty, the vanguard party, technocratic expertise. The formula changes; minority rule doesn't. Crucial for understanding how elites maintain consent.", diff:'hard' },
+  { id:'f28', week:5, q:"What was the Alash Orda's program for an independent Kazakhstan?", a:"The Alash Orda (1917–1920) under Bukeikhanov sought: (1) Kazakh territorial autonomy within a Russian federal state. (2) Constitutional democratic governance. (3) Protection of nomadic land and way of life. (4) Development of Kazakh-language education and culture. Initially allied with anti-Bolshevik forces, then tried to negotiate with Soviets before being suppressed in 1920.", diff:'hard' },
+];
+
+// ====================================================================
+// QUIZ QUESTIONS
+// ====================================================================
+const QUIZ_QUESTIONS = [
+  { week:1, q:'Aristotle collected how many constitutions to study politics comparatively?', opts:['12','58','158','258'], ans:2, exp:'Aristotle and his students collected 158 constitutions — an early empirical, comparative approach to political science.', diff:'easy' },
+  { week:1, q:'What did Hobbes mean by the "state of nature"?', opts:['An ecological paradise','A pre-governmental condition of war of all against all','A natural aristocracy','The divine right of kings'], ans:1, exp:'Hobbes argued that without government, humans exist in a "state of nature" — constant war, where life is nasty, brutish, and short.', diff:'easy' },
+  { week:1, q:"Plato's ideal state places which class at the top?", opts:['Warriors','Producers','Philosopher-Kings','Priests'], ans:2, exp:"Philosopher-Kings — those who have emerged from the cave and seen the Form of the Good — are fit to govern in Plato's Republic.", diff:'easy' },
+  { week:1, q:"In Aquinas's hierarchy, which law is ABOVE human/positive law?", opts:['Divine Law only','Natural Law and Divine Law','Eternal Law only','None — positive law is supreme'], ans:1, exp:'Natural Law and Divine Law are both above Human/Positive Law. Human law derives legitimacy from Natural Law.', diff:'medium' },
+  { week:1, q:"Machiavelli's 'virtù' refers to:", opts:['Christian moral virtue','Political skill and decisive action','Democratic virtue','Religious piety'], ans:1, exp:"Virtù is political excellence — energy, cunning, decisiveness — not moral virtue. Machiavelli separated political success from Christian ethics.", diff:'easy' },
+  { week:2, q:'Which Chinese philosopher argued rulers lose the "Mandate of Heaven" if tyrannical?', opts:['Confucius','Laozi','Mencius','Han Fei'], ans:2, exp:'Mencius extended Confucius to argue that human nature is good and tyrannical rulers lose the Mandate of Heaven, legitimizing overthrow.', diff:'medium' },
+  { week:2, q:"Rousseau's 'General Will' represents:", opts:['The majority vote','The will of the most powerful','The genuine common interest','The sum of individual preferences'], ans:2, exp:"The General Will represents what is genuinely in the common interest — not merely the sum of individual preferences (the 'Will of All').  It is always right but can be mistaken about.", diff:'medium' },
+  { week:2, q:"The 1710 unification of Kazakh zhuz against the Dzungars was led by:", opts:['Abai Kunanbayev','The Three Biys (Tole Bi, Kazybek Bi, Aiteke Bi)','Alash Orda leaders','Shoqan Ualikhanov'], ans:1, exp:'The Three Biys — Tole Bi, Kazybek Bi, and Aiteke Bi — negotiated the historic unification of the Kazakh zhuz at the Ordabasy assembly.', diff:'medium' },
+  { week:3, q:'In Haidt\'s model, which foundations do CONSERVATIVES weight MORE than liberals?', opts:['Care and Fairness','Loyalty, Authority, and Sanctity','Only Fairness','All foundations equally'], ans:1, exp:'Conservatives use all five foundations but weight Loyalty/Betrayal, Authority/Subversion, and Sanctity/Degradation more heavily than liberals.', diff:'medium' },
+  { week:3, q:"What percentage of Milgram's participants delivered the maximum shock level?", opts:['25%','45%','65%','85%'], ans:2, exp:"65% of participants delivered the maximum 450V shock — far exceeding both expert predictions and common intuition about human obedience to authority.", diff:'medium' },
+  { week:3, q:"Rawls' 'Difference Principle' states that inequalities are just only if:", opts:['They result from merit','They benefit the least advantaged members of society','They are chosen freely','They existed historically'], ans:1, exp:"The Difference Principle: social/economic inequalities are just only if they are arranged to benefit the least advantaged. This justifies redistribution but not equality for its own sake.", diff:'medium' },
+  { week:3, q:"Who coined the concept 'banality of evil'?", opts:['Simone de Beauvoir','Jean-Paul Sartre','Hannah Arendt','Theodor Adorno'], ans:2, exp:"Hannah Arendt coined 'banality of evil' after covering the Eichmann trial — evil resulting from thoughtlessness and obedience rather than demonic intention.", diff:'easy' },
+  { week:4, q:"In Weber's typology, which type of authority is based on impersonal rules and procedures?", opts:['Traditional','Charismatic','Rational-Legal','Patrimonial'], ans:2, exp:"Rational-Legal authority: legitimacy comes from impersonal rules and procedures — you obey the law, not the person. Modern bureaucracy is its purest expression.", diff:'easy' },
+  { week:4, q:"Which is the 'third dimension' (radical face) of power according to Lukes?", opts:['Winning conflicts','Keeping issues off the agenda','Shaping preferences and desires','Control of military force'], ans:2, exp:"Lukes' third face: power at its most potent shapes what people want — preventing conflict by making alternatives inconceivable. Related to Gramsci's hegemony.", diff:'hard' },
+  { week:4, q:"Joseph Nye's concept of 'soft power' refers to:", opts:['Economic sanctions','Military deterrence','Attraction through culture, values, and diplomacy','Nuclear capability'], ans:2, exp:"Soft power: the ability to get what you want through attraction rather than coercion. Sources include cultural appeal, political values, and perceived legitimacy of foreign policy.", diff:'easy' },
+  { week:5, q:"Michels' 'Iron Law of Oligarchy' argues that:", opts:['Oligarchies always produce revolution','All organizations develop oligarchic leadership tendencies','Democracy is impossible in small groups','Elites rotate naturally'], ans:1, exp:"All organizations, even democratic and socialist ones, inevitably develop oligarchic leadership because organization requires specialization, which creates power differentials that undermine accountability.", diff:'medium' },
+  { week:5, q:"Pareto described two types of elites as:", opts:['Kings and Priests','Patriots and Cosmopolitans','Lions and Foxes','Hard Power and Soft Power'], ans:2, exp:"Pareto's Lions rule by force, tradition, and authority; Foxes rule by cunning, manipulation, and coalition. Stable societies cycle between them as each type's weaknesses become its downfall.", diff:'medium' },
+  { week:5, q:"Which personality cult features a 'Juche' ideology?", opts:['Turkmenistan (Berdymukhamedov)','Nazi Germany (Hitler)','North Korea (Kim Dynasty)','Soviet Union (Stalin)'], ans:2, exp:"Juche ('self-reliance') is North Korea's state ideology developed by Kim Il-sung, providing ideological justification for the Kim dynasty's rule and total isolation from the outside world.", diff:'easy' },
+];
+
+// ====================================================================
+// KNOWLEDGE GRAPH NODES
+// ====================================================================
+const GRAPH_NODES = [
+  { id:'gn0', label:'POWER', type:'core', x:0.5,y:0.5, r:32, color:'#6c8cff', info:'Power is the central concept in political science — the ability to make others do what they would not otherwise do. Studied through multiple "faces": decision-making, agenda-setting, and preference-shaping.', tags:['week4','foundation'] },
+  { id:'gn1', label:'Aristotle', type:'thinker', x:0.18,y:0.22, r:20, color:'#b06cff', info:'Aristotle (384–322 BCE): "Political animal" — humans are by nature social. Polis is our natural environment. Studied 158 constitutions; favored mixed constitution (Polity). Father of empirical political science.', tags:['week1','ancient'] },
+  { id:'gn2', label:'Plato', type:'thinker', x:0.12,y:0.42, r:18, color:'#b06cff', info:'Plato (428–348 BCE): Ideal state with Philosopher-Kings, Warriors, Producers. Allegory of the Cave — only philosophers see true reality. Republic is his masterwork. Skeptic of democracy.', tags:['week1','ancient'] },
+  { id:'gn3', label:'Weber', type:'thinker', x:0.72,y:0.22, r:22, color:'#ffc86c', info:'Max Weber (1864–1920): Three types of legitimate authority — Traditional, Charismatic, Rational-Legal. State monopoly on legitimate violence. Rationalization as modernity\'s fate. Foundational to modern political sociology.', tags:['week4','legitimacy'] },
+  { id:'gn4', label:'Marx', type:'thinker', x:0.28,y:0.72, r:20, color:'#ff6c8c', info:'Karl Marx (1818–1883): Historical materialism — class struggle drives history. Capitalism exploits workers (surplus value). Alienation. Communist revolution inevitable. His ideas inspired 20th century revolutions but also totalitarianism.', tags:['week3','ideology'] },
+  { id:'gn5', label:'Rawls', type:'thinker', x:0.75,y:0.7, r:18, color:'#6ce8ff', info:'John Rawls (1921–2002): A Theory of Justice. The Veil of Ignorance — choose principles without knowing your social position. Two Principles: equal liberties + Difference Principle (inequalities only if they benefit worst-off).', tags:['week3','justice'] },
+  { id:'gn6', label:'Hobbes', type:'thinker', x:0.15,y:0.62, r:18, color:'#b06cff', info:'Thomas Hobbes (1588–1679): State of Nature — "nasty, brutish, short." Social Contract to the Leviathan (absolute sovereign). First systematic political science of the modern era. Foundation for realism in IR.', tags:['week1','social contract'] },
+  { id:'gn7', label:'Legitimacy', type:'concept', x:0.68,y:0.38, r:22, color:'#ffc86c', info:'Political legitimacy: the right to rule recognized by those who are ruled. Weber\'s three types: Traditional (custom), Charismatic (personal power), Rational-Legal (law and procedure). Governments without legitimacy rely on costly coercion.', tags:['week4','foundation'] },
+  { id:'gn8', label:'Democracy', type:'concept', x:0.38,y:0.18, r:20, color:'#6ce8ff', info:'Democracy: rule by the people. Ancient: direct Athenian democracy. Modern: representative democracy, liberal democracy, deliberative democracy. Studies show democracies rarely war with each other (democratic peace).', tags:['week1','week2','regime'] },
+  { id:'gn9', label:'Elites', type:'concept', x:0.82,y:0.48, r:18, color:'#ffc86c', info:'Elite theory: all societies are ruled by organized minorities regardless of formal structure. Mosca (ruling class), Pareto (circulation of elites), Michels (iron law of oligarchy). Challenges both Marxist and liberal democratic assumptions.', tags:['week5','theory'] },
+  { id:'gn10', label:'Haidt', type:'thinker', x:0.55,y:0.25, r:16, color:'#ff6c8c', info:'Jonathan Haidt (b. 1963): Moral Foundations Theory — politics is shaped by 5 innate moral intuitions: Care, Fairness, Loyalty, Authority, Sanctity. Liberals use 2; conservatives use all 5. Explains political division as different moral taste receptors.', tags:['week3','psychology'] },
+  { id:'gn11', label:'Machiavelli', type:'thinker', x:0.22,y:0.5, r:17, color:'#b06cff', info:'Niccolò Machiavelli (1469–1527): The Prince — political realism. Virtù (political skill) vs. Fortuna (chance). Better feared than loved. Lion force + fox cunning. First modern political scientist — separated politics from morality.', tags:['week1','realism'] },
+  { id:'gn12', label:'Justice', type:'concept', x:0.65,y:0.58, r:20, color:'#6ce8ff', info:'Justice in politics: the right distribution of benefits and burdens. Rawls: justice as fairness (Veil of Ignorance). Nozick: libertarian entitlement. Sandel: communitarian justice. Plato: justice as each class doing its proper role.', tags:['week3','philosophy'] },
+  { id:'gn13', label:'Arendt', type:'thinker', x:0.45,y:0.78, r:17, color:'#ff6c8c', info:'Hannah Arendt (1906–1975): Banality of evil — evil through thoughtlessness, not demonic will. Origins of Totalitarianism. The Human Condition — plurality, public space, action. Crucial for understanding 20th century authoritarianism.', tags:['week3','totalitarianism'] },
+  { id:'gn14', label:'Confucius', type:'thinker', x:0.32,y:0.32, r:15, color:'#b06cff', info:'Confucius (551–479 BCE): Governance through moral leadership and virtue. Ren (benevolence), Li (ritual propriety). Social harmony through proper relationships. Contrasts with Western emphasis on law — East Asian political model.', tags:['week2','ancient east'] },
+  { id:'gn15', label:'Kazakhstan', type:'place', x:0.5,y:0.88, r:18, color:'#6cffc4', info:'Kazakhstan case study: Super-presidential system, Nazarbayev era (1991–2019), zhuz-based elite networks, patrimonial capitalism, Qantar 2022 crisis. Exemplifies post-Soviet authoritarian modernization and the tensions between stability and legitimacy.', tags:['week4','week5'] },
+  { id:'gn16', label:'Social Contract', type:'concept', x:0.1,y:0.8, r:16, color:'#6ce8ff', info:'Social Contract theory: political authority derives from (implicit or explicit) agreement between individuals. Hobbes: surrender all rights for security. Locke: revocable trust; natural rights retained. Rousseau: General Will; direct democracy. Foundation of liberal political theory.', tags:['week1','week2','theory'] },
+  { id:'gn17', label:'Ideology', type:'concept', x:0.42,y:0.58, r:19, color:'#ff6c8c', info:'Political ideology: a coherent system of ideas and values that shapes political action and justifies political arrangements. Marxism, liberalism, conservatism, nationalism, fascism, socialism. Mannheim: all thought is ideologically conditioned. Marx: ideology as false consciousness masking class interests.', tags:['week3','concept'] },
+  { id:'gn18', label:'Rousseau', type:'thinker', x:0.78,y:0.85, r:15, color:'#b06cff', info:'Jean-Jacques Rousseau (1712–1778): Social Contract — "Man is born free, but everywhere he is in chains." General Will vs. Will of All. Equality as foundation of justice. Private property as source of inequality. Influenced French Revolution and modern democratic theory.', tags:['week2','enlightenment'] },
+];
+
+const GRAPH_EDGES = [
+  ['gn0','gn7'],['gn0','gn9'],['gn0','gn3'],['gn0','gn17'],
+  ['gn1','gn2'],['gn1','gn8'],['gn2','gn8'],['gn2','gn12'],
+  ['gn3','gn7'],['gn3','gn9'],['gn4','gn17'],['gn4','gn12'],
+  ['gn5','gn12'],['gn5','gn7'],['gn6','gn16'],['gn6','gn0'],
+  ['gn7','gn9'],['gn8','gn15'],['gn9','gn15'],['gn10','gn17'],
+  ['gn11','gn0'],['gn12','gn5'],['gn13','gn0'],['gn14','gn8'],
+  ['gn15','gn0'],['gn16','gn8'],['gn17','gn0'],['gn18','gn16'],
+  ['gn1','gn14'],['gn6','gn11'],['gn13','gn17'],['gn4','gn13'],
+];
+
+// ====================================================================
+// STATE MANAGEMENT
+// ====================================================================
+let appState = {
+  currentPage: 'home',
+  currentWeek: null,
+  fc: { cards:[], index:0, flipped:false, filter:'all', session:{correct:0,total:0,streak:0} },
+  quiz: { mode:null, questions:[], current:0, score:0, answers:[] },
+  graph: { zoom:1, offset:{x:0,y:0}, drag:null, physics:true, nodes:[], hoveredNode:null },
+  theme: 'dark',
+  xp: 0,
+  streak: 0,
+  cardData: {}, // SM2 data
+  quizStats: { total:0, correct:0, weakWeeks:{} },
+  studyTime: 0,
+};
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('politica_state');
+    if (s) {
+      const p = JSON.parse(s);
+      appState.cardData = p.cardData || {};
+      appState.quizStats = p.quizStats || { total:0, correct:0, weakWeeks:{} };
+      appState.xp = p.xp || 0;
+      appState.streak = p.streak || 0;
+      appState.theme = p.theme || 'dark';
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('politica_state', JSON.stringify({
+      cardData: appState.cardData,
+      quizStats: appState.quizStats,
+      xp: appState.xp,
+      streak: appState.streak,
+      theme: appState.theme,
+    }));
+  } catch(e) {}
+}
+
+// ====================================================================
+// SM-2 SPACED REPETITION
+// ====================================================================
+function sm2(cardId, quality) {
+  const now = Date.now();
+  let cs = appState.cardData[cardId] || { ef:2.5, interval:1, reps:0, nextReview:now, correct:0, total:0 };
+  cs.total++;
+  if (quality >= 3) cs.correct++;
+  if (quality < 3) { cs.reps=0; cs.interval=1; }
+  else {
+    cs.interval = cs.reps===0?1:cs.reps===1?6:Math.round(cs.interval*cs.ef);
+    cs.reps++;
+  }
+  cs.ef = Math.max(1.3, cs.ef+0.1-(5-quality)*(0.08+(5-quality)*0.02));
+  cs.nextReview = now + cs.interval*24*60*60*1000;
+  cs.lastQuality = quality;
+  appState.cardData[cardId] = cs;
+  saveState();
+}
+
+function isDue(c) { const cs=appState.cardData[c.id]; return !cs||cs.nextReview<=Date.now(); }
+function isMastered(c) { const cs=appState.cardData[c.id]; return cs&&cs.reps>=3&&cs.ef>=2.0; }
+function getMastered() { return FLASHCARDS.filter(isMastered).length; }
+function getDue() { return FLASHCARDS.filter(isDue).length; }
+function getAccuracy() {
+  const cards=FLASHCARDS.filter(c=>appState.cardData[c.id]?.total>0);
+  if(!cards.length) return null;
+  const tc=cards.reduce((s,c)=>s+(appState.cardData[c.id].correct||0),0);
+  const tt=cards.reduce((s,c)=>s+(appState.cardData[c.id].total||0),0);
+  return tt>0?Math.round(tc/tt*100):null;
+}
+function getWeekProgress(weekNum) {
+  const cards=FLASHCARDS.filter(c=>c.week===weekNum);
+  const reviewed=cards.filter(c=>appState.cardData[c.id]?.total>0).length;
+  return cards.length?Math.round(reviewed/cards.length*100):0;
+}
+
+// ====================================================================
+// NAVIGATION
+// ====================================================================
+function navigate(page, weekNum=null) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('active'));
+
+  const pageEl = document.getElementById('page-'+page);
+  if (pageEl) { pageEl.classList.add('active'); }
+
+  appState.currentPage = page;
+  appState.currentWeek = weekNum;
+
+  // Breadcrumb
+  let bc = page==='home'?'Home':page==='flashcards'?'Flashcards':page==='quiz'?'Quiz Engine':page==='graph'?'Knowledge Graph':page==='analytics'?'Analytics':weekNum?`Week ${weekNum}`:'';
+  document.getElementById('breadcrumb-text').textContent = bc;
+
+  // Active nav items
+  const sbMap = { flashcards:'sb-fc', quiz:'sb-quiz', graph:'sb-graph', analytics:'sb-analytics' };
+  if (sbMap[page]) document.getElementById(sbMap[page]).classList.add('active');
+
+  // Update week nav
+  document.querySelectorAll('.week-header').forEach(h=>{
+    h.classList.toggle('active', h.dataset.week==weekNum && page.startsWith('week'));
+  });
+  document.querySelectorAll('.topic-item').forEach(t=>t.classList.remove('active'));
+
+  if (page === 'flashcards') { initFlashcards(); }
+  else if (page === 'quiz') { renderQuizStart(); }
+  else if (page === 'graph') { setTimeout(initGraph,100); }
+  else if (page === 'analytics') { renderAnalytics(); }
+  else if (page === 'home') { renderHome(); }
+  else if (page.startsWith('week') && weekNum) { renderWeekPage(weekNum); }
+
+  document.getElementById('content').scrollTop = 0;
+}
+
+// ====================================================================
+// SIDEBAR BUILD
+// ====================================================================
+function buildSidebar() {
+  const nav = document.getElementById('wNav');
+  nav.innerHTML = '';
+  WEEKS.forEach(w => {
+    const pct = getWeekProgress(w.num);
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <div class="week-header" data-week="${w.num}" onclick="toggleWeekNav(${w.num}, this)">
+        <div class="week-num">${w.num}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.title}</div>
+          <div style="font-size:10px;color:var(--text3);font-family:var(--mono)">${pct}% complete</div>
+        </div>
+        <div class="ts-arrow" style="font-size:11px;">›</div>
+      </div>
+      <div class="week-progress-mini"><div class="week-progress-fill" style="width:${pct}%"></div></div>
+      <div class="topic-list" id="tl-${w.num}">
+        ${w.topics.map(t=>`<div class="topic-item" onclick="navigateToTopic(${w.num},'${t.id}')" id="ti-${t.id}">${t.title}</div>`).join('')}
+      </div>`;
+    nav.appendChild(div);
+  });
+}
+
+function toggleWeekNav(num, el) {
+  const tl = document.getElementById('tl-'+num);
+  const isOpen = tl.classList.contains('open');
+  document.querySelectorAll('.topic-list').forEach(t=>t.classList.remove('open'));
+  document.querySelectorAll('.week-header').forEach(h=>h.classList.remove('active'));
+  if (!isOpen) {
+    tl.classList.add('open');
+    el.classList.add('active');
+    navigate('week'+num, num);
+  }
+}
+
+function navigateToTopic(weekNum, topicId) {
+  navigate('week'+weekNum, weekNum);
+  document.querySelectorAll('.topic-item').forEach(t=>t.classList.remove('active'));
+  const ti = document.getElementById('ti-'+topicId);
+  if (ti) ti.classList.add('active');
+  setTimeout(()=>{
+    const el = document.getElementById('topic-'+topicId);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  }, 300);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+// ====================================================================
+// HOME PAGE
+// ====================================================================
+function renderHome() {
+  // Week grid
+  const wg = document.getElementById('homeWeekGrid');
+  wg.innerHTML = '';
+  WEEKS.forEach(w=>{
+    const pct = getWeekProgress(w.num);
+    const cards = FLASHCARDS.filter(c=>c.week===w.num).length;
+    wg.innerHTML += `
+      <div class="week-card" onclick="navigate('week${w.num}',${w.num})" style="--accent-local:${w.color}">
+        <div class="wc-num">Week ${w.num} • ${w.icon}</div>
+        <div class="wc-title">${w.title}</div>
+        <div class="wc-pct" style="color:${w.color}">${pct}%</div>
+        <div class="wc-sub">${cards} flashcards</div>
+        <div class="wc-bar"><div class="wc-bar-fill" style="width:${pct}%"></div></div>
+      </div>`;
+  });
+
+  // Stats
+  document.getElementById('h-mastered').textContent = getMastered();
+  const acc = getAccuracy();
+  document.getElementById('h-accuracy').textContent = acc!==null?acc+'%':'—';
+  document.getElementById('h-due').textContent = getDue();
+  document.getElementById('h-streak').textContent = appState.streak+'🔥';
+  document.getElementById('xpDisplay').textContent = appState.xp;
+
+  // Quick Actions
+  const qa = document.getElementById('homeQuickActions');
+  qa.innerHTML = [
+    {icon:'🃏',title:'Study Flashcards',sub:`${getDue()} cards due`,page:'flashcards'},
+    {icon:'🧪',title:'Take a Quiz',sub:'Test your knowledge',page:'quiz'},
+    {icon:'🕸',title:'Knowledge Graph',sub:'Explore concept connections',page:'graph'},
+    {icon:'📊',title:'View Analytics',sub:'Track your progress',page:'analytics'},
+  ].map(a=>`
+    <div class="adapt-card" onclick="navigate('${a.page}')">
+      <div class="adapt-icon">${a.icon}</div>
+      <div><div class="adapt-title">${a.title}</div><div class="adapt-sub">${a.sub}</div></div>
+      <div class="adapt-action">→</div>
+    </div>`).join('');
+
+  // Adaptive
+  const ad = document.getElementById('homeAdaptive');
+  const weakWeeks = Object.entries(appState.quizStats.weakWeeks||{}).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if (weakWeeks.length===0) {
+    ad.innerHTML = `<div class="adapt-card" onclick="navigate('quiz')"><div class="adapt-icon">🎯</div><div><div class="adapt-title">Start Learning!</div><div class="adapt-sub">Take a quiz to identify weak areas</div></div><div class="adapt-action">→</div></div>`;
+  } else {
+    ad.innerHTML = weakWeeks.map(([w,c])=>{
+      const wk = WEEKS.find(x=>x.num==w);
+      return `<div class="adapt-card" onclick="navigate('week${w}',${w})"><div class="adapt-icon">🎯</div><div><div class="adapt-title">Review: ${wk?.title||'Week '+w}</div><div class="adapt-sub">${c} missed questions → Focus here</div></div><div class="adapt-action">→</div></div>`;
+    }).join('');
+  }
+}
+
+// ====================================================================
+// WEEK PAGES
+// ====================================================================
+function renderWeekPage(weekNum) {
+  const w = WEEKS.find(x=>x.num===weekNum);
+  if(!w) return;
+  const container = document.getElementById('page-week'+weekNum);
+  const pct = getWeekProgress(weekNum);
+  const cards = FLASHCARDS.filter(c=>c.week===weekNum);
+  const mastered = cards.filter(isMastered).length;
+
+  let html = `
+    <div class="ph">
+      <div class="ph-eyebrow">Week ${w.num} ${w.icon}</div>
+      <div class="ph-title" style="color:${w.color}">${w.title}</div>
+      <div class="ph-sub">${w.subtitle} • ${w.topics.length} topics • ${cards.length} flashcards</div>
+    </div>
+    <div class="stats-row" style="margin-bottom:24px;">
+      <div class="stat-card"><div class="stat-label">Progress</div><div class="stat-val" style="color:${w.color}">${pct}%</div><div class="stat-change neutral">reviewed</div></div>
+      <div class="stat-card"><div class="stat-label">Mastered</div><div class="stat-val" style="color:var(--green)">${mastered}/${cards.length}</div><div class="stat-change up">↑ cards</div></div>
+      <div class="stat-card"><div class="stat-label">Topics</div><div class="stat-val" style="color:var(--accent2)">${w.topics.length}</div><div class="stat-change neutral">this week</div></div>
+      <div class="stat-card"><div class="stat-label">Due</div><div class="stat-val" style="color:var(--gold)">${cards.filter(isDue).length}</div><div class="stat-change neutral">for review</div></div>
+    </div>
+    <div class="quick-actions">
+      <button class="tb-btn primary" onclick="navigate('flashcards');setTimeout(()=>setFCFilter('week${weekNum}'),200)">🃏 Study Flashcards</button>
+      <button class="tb-btn" onclick="navigate('quiz');setTimeout(()=>startQuiz('week${weekNum}'),200)">🧪 Week ${weekNum} Quiz</button>
+      <button class="tb-btn" onclick="openFocusWeek(${weekNum})">🎯 Focus Mode</button>
+    </div>`;
+
+  // Special visualizations per week
+  if (weekNum===3) {
+    html += renderMoralFoundationsDiagram() + renderIdeologyChart() + renderJusticeTimeline();
+  }
+  if (weekNum===2) {
+    html += renderPoliticalTimeline();
+  }
+  if (weekNum===4 || weekNum===5) {
+    html += renderPowerDiagram(weekNum);
+  }
+
+  // Topics
+  w.topics.forEach(t=>{
+    html += `
+      <div class="topic-section" id="topic-${t.id}">
+        <div class="ts-header" onclick="toggleTopic('ts-body-${t.id}',this)">
+          <div class="ts-icon" style="background:${w.color}18;border:1px solid ${w.color}30">${t.icon}</div>
+          <div>
+            <div class="ts-title">${t.title}</div>
+            <div class="ts-meta">${t.tags.map(tg=>`<span class="tag tag-blue" style="font-size:10px">${tg}</span>`).join(' ')}</div>
+          </div>
+          <div class="ts-arrow">›</div>
+        </div>
+        <div class="ts-body" id="ts-body-${t.id}">${t.body}
+          <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+            ${cards.filter(c=>c.week===weekNum).slice(0,3).map(c=>`<span class="tag tag-blue" style="cursor:pointer" onclick="studyCard('${c.id}')">#${c.id}</span>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function toggleTopic(bodyId, headerEl) {
+  const body = document.getElementById(bodyId);
+  const isOpen = body.classList.contains('show');
+  body.classList.toggle('show', !isOpen);
+  headerEl.classList.toggle('open', !isOpen);
+}
+
+// ====================================================================
+// SPECIAL VISUALIZATIONS
+// ====================================================================
+function renderMoralFoundationsDiagram() {
+  const mf = [
+    {icon:'💙',name:'Care/Harm',desc:'Protect from suffering. Compassion.',color:'#6ce8ff'},
+    {icon:'⚖️',name:'Fairness',desc:'Reciprocity, rights, cheating.',color:'#6cffc4'},
+    {icon:'🛡️',name:'Loyalty',desc:'Group solidarity. Patriotism.',color:'#ffc86c'},
+    {icon:'👑',name:'Authority',desc:'Respect for hierarchy and tradition.',color:'#b06cff'},
+    {icon:'✨',name:'Sanctity',desc:'Purity, disgust, the sacred.',color:'#ff6c8c'},
+  ];
+  return `
+    <div style="margin-bottom:24px;">
+      <div style="font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;font-family:var(--mono)">Haidt's 5 Moral Foundations</div>
+      <div class="mf-grid">
+        ${mf.map(m=>`<div class="mf-card" style="border-color:${m.color}25" onmouseenter="this.style.borderColor='${m.color}'" onmouseleave="this.style.borderColor='${m.color}25'">
+          <div class="mf-icon">${m.icon}</div>
+          <div class="mf-name" style="color:${m.color}">${m.name}</div>
+          <div class="mf-desc">${m.desc}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderIdeologyChart() {
+  const ideos = [
+    { name:'Marxism', color:'#ff6c8c', bars:[
+      {label:'State Control',val:95},{label:'Equality',val:98},{label:'Free Market',val:5},{label:'Tradition',val:20},
+    ]},
+    { name:'Liberalism', color:'#6c8cff', bars:[
+      {label:'State Control',val:40},{label:'Equality',val:70},{label:'Free Market',val:70},{label:'Tradition',val:45},
+    ]},
+    { name:'Conservatism', color:'#ffc86c', bars:[
+      {label:'State Control',val:50},{label:'Equality',val:40},{label:'Free Market',val:80},{label:'Tradition',val:90},
+    ]},
+  ];
+  return `
+    <div style="margin-bottom:24px;">
+      <div style="font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;font-family:var(--mono)">Ideology Comparison</div>
+      <div class="ideology-chart">
+        ${ideos.map(i=>`<div class="ideo-card">
+          <div class="ideo-name" style="color:${i.color}">${i.name}</div>
+          ${i.bars.map(b=>`<div class="ideo-bar-wrap">
+            <div class="ideo-bar-label"><span>${b.label}</span><span style="color:${i.color}">${b.val}%</span></div>
+            <div class="ideo-bar"><div class="ideo-bar-fill" style="width:${b.val}%;background:linear-gradient(90deg,${i.color},${i.color}80)"></div></div>
+          </div>`).join('')}
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderJusticeTimeline() {
+  return `
+    <div style="margin-bottom:24px;">
+      <div style="font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:20px;font-family:var(--mono)">Justice Theorists Compared</div>
+      <div class="g3">
+        ${[
+          {name:'Rawls',color:'#6ce8ff',key:'Veil of Ignorance',principle:'Difference Principle',view:'Redistributive liberalism',emoji:'🏛️'},
+          {name:'Nozick',color:'#ffc86c',key:'Entitlement Theory',principle:'No redistribution',view:'Libertarianism',emoji:'⚡'},
+          {name:'Sandel',color:'#ff6c8c',key:'Communitarian critique',principle:'Civic virtue',view:'Communitarianism',emoji:'🌿'},
+        ].map(j=>`<div class="ideo-card" style="border-color:${j.color}30">
+          <div style="font-size:28px;margin-bottom:8px">${j.emoji}</div>
+          <div class="ideo-name" style="color:${j.color}">${j.name}</div>
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:6px">${j.view}</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:4px"><strong>Key concept:</strong> ${j.key}</div>
+          <div style="font-size:12px;color:var(--text2)"><strong>Core principle:</strong> ${j.principle}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderPoliticalTimeline() {
+  const events = [
+    {era:'500s BCE',title:'Greek Polis & Plato/Aristotle',body:'Political philosophy born in Athens. Democracy, oligarchy, tyranny debated. Socrates executed 399 BCE.'},
+    {era:'300s BCE',title:'Hellenistic & Stoicism',body:'Alexander\'s conquests create cosmopolitan world. Stoicism — universal reason, world citizenship.'},
+    {era:'50s BCE',title:'Roman Republic & Cicero',body:'Mixed constitution. Cicero\'s De Re Publica. Rule of law, natural law, republican virtue.'},
+    {era:'1200s CE',title:'Aquinas & Scholasticism',body:'Synthesis of Aristotle and Christian theology. Natural law. Church-state conflict.'},
+    {era:'1513',title:'Machiavelli — The Prince',body:'Political realism. Separation of morality and politics. Power as its own logic.'},
+    {era:'1651',title:'Hobbes — Leviathan',body:'Social contract theory. Absolute sovereignty. First modern political science.'},
+    {era:'1748',title:'Montesquieu — Spirit of the Laws',body:'Separation of powers. Comparative method. Climate and culture shape governance.'},
+    {era:'1762',title:'Rousseau — Social Contract',body:'General Will. Popular sovereignty. Critique of private property. Seeds of revolution.'},
+    {era:'1848',title:'Marx — Communist Manifesto',body:'Historical materialism. Class struggle. Capitalism\'s contradictions. Workers unite.'},
+    {era:'1919',title:'Weber — Politics as Vocation',body:'State monopoly on violence. Three types of legitimacy. Disenchantment of modernity.'},
+    {era:'1971',title:'Rawls — A Theory of Justice',body:'Veil of ignorance. Difference Principle. Justice as fairness. Liberal egalitarianism.'},
+  ];
+  return `
+    <div style="margin-bottom:28px;">
+      <div style="font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:20px;font-family:var(--mono)">Timeline of Political Thought</div>
+      <div class="timeline">
+        ${events.map(e=>`<div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-era">${e.era}</div>
+          <div class="tl-title">${e.title}</div>
+          <div class="tl-body">${e.body}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderPowerDiagram(weekNum) {
+  if(weekNum===4) {
+    return `
+      <div style="margin-bottom:24px;">
+        <div style="font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;font-family:var(--mono)">Weber's Three Types of Authority</div>
+        <div class="g3">
+          ${[
+            {type:'Traditional',color:'#ffc86c',icon:'👴',basis:'Custom & immemorial tradition',ex:'Monarchies, tribal chiefs, feudal lords',stability:'Stable but rigid'},
+            {type:'Charismatic',color:'#ff6c8c',icon:'⚡',basis:'Extraordinary personal qualities',ex:'Prophets, revolutionary leaders, Hitler',stability:'Unstable; requires routinization'},
+            {type:'Rational-Legal',color:'#6c8cff',icon:'📋',basis:'Impersonal rules & procedures',ex:'Modern democracies, bureaucracy',stability:'Most stable; impersonal'},
+          ].map(a=>`<div class="ideo-card" style="border-color:${a.color}30">
+            <div style="font-size:28px;margin-bottom:8px">${a.icon}</div>
+            <div class="ideo-name" style="color:${a.color}">${a.type}</div>
+            <div style="font-size:12px;color:var(--text2);margin:6px 0"><strong>Basis:</strong> ${a.basis}</div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:6px"><strong>Examples:</strong> ${a.ex}</div>
+            <div class="tag tag-gold" style="font-size:10px">${a.stability}</div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+  }
+  if(weekNum===5) {
+    return `
+      <div style="margin-bottom:24px;">
+        <div style="font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;font-family:var(--mono)">Elite Theorists Compared</div>
+        <div class="g3">
+          ${[
+            {name:'Mosca',concept:'Ruling Class',key:'Political Formula legitimizes minority rule',emoji:'🏛️',color:'#6c8cff'},
+            {name:'Pareto',concept:'Circulation of Elites',key:'Lions vs. Foxes; history is a graveyard of aristocracies',emoji:'🔄',color:'#b06cff'},
+            {name:'Michels',concept:'Iron Law of Oligarchy',key:'"Who says organization, says oligarchy"',emoji:'⚙️',color:'#ffc86c'},
+          ].map(e=>`<div class="ideo-card" style="border-color:${e.color}30">
+            <div style="font-size:28px;margin-bottom:8px">${e.emoji}</div>
+            <div class="ideo-name" style="color:${e.color}">${e.name}</div>
+            <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:8px">${e.concept}</div>
+            <div style="font-size:12px;color:var(--text2)">${e.key}</div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+  }
+  return '';
+}
+
+// ====================================================================
+// FLASHCARDS
+// ====================================================================
+function initFlashcards() {
+  buildFCFilters();
+  buildFCQueue('all');
+}
+
+function buildFCFilters() {
+  const fr = document.getElementById('fcFilter');
+  fr.innerHTML = '';
+  const filters = [
+    {id:'all',label:'All Cards'},
+    {id:'due',label:'Due Today'},
+    {id:'new',label:'New'},
+    {id:'weak',label:'Weak'},
+    ...WEEKS.map(w=>({id:`week${w.num}`,label:`Week ${w.num}`}))
+  ];
+  filters.forEach(f=>{
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn'+(appState.fc.filter===f.id?' active':'');
+    btn.textContent = f.label;
+    btn.onclick = () => { appState.fc.filter=f.id; document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); buildFCQueue(f.id); };
+    fr.appendChild(btn);
+  });
+}
+
+function setFCFilter(filterId) {
+  appState.fc.filter = filterId;
+  buildFCFilters();
+  buildFCQueue(filterId);
+}
+
+function buildFCQueue(filter) {
+  let cards = [...FLASHCARDS];
+  if (filter==='due') cards = cards.filter(isDue);
+  else if (filter==='new') cards = cards.filter(c=>!appState.cardData[c.id]);
+  else if (filter==='weak') cards = cards.filter(c=>appState.cardData[c.id]?.lastQuality<=1);
+  else if (filter.startsWith('week')) {
+    const wn = parseInt(filter.replace('week',''));
+    cards = cards.filter(c=>c.week===wn);
+  }
+  // Sort: due first
+  cards.sort((a,b)=>(isDue(a)?0:1)-(isDue(b)?0:1));
+  appState.fc.cards = cards;
+  appState.fc.index = 0;
+  appState.fc.flipped = false;
+  appState.fc.session = {correct:0,total:0,streak:0};
+  renderFC();
+  updateFCStats();
+}
+
+function renderFC() {
+  const arena = document.getElementById('fcArena');
+  const card = appState.fc.cards[appState.fc.index];
+  const total = appState.fc.cards.length;
+  const idx = appState.fc.index;
+
+  document.getElementById('fc-queue').textContent = Math.max(0,total-idx);
+  document.getElementById('fcProgressFill').style.width = total?`${(idx/total)*100}%`:'0%';
+
+  if (!card || idx >= total) {
+    const acc = appState.fc.session.total>0?Math.round(appState.fc.session.correct/appState.fc.session.total*100):0;
+    arena.innerHTML = `<div class="fc-done">
+      <div style="font-size:56px;margin-bottom:16px">${acc>=80?'🎉':acc>=50?'⭐':'💪'}</div>
+      <div style="font-size:24px;font-weight:800;margin-bottom:8px">${acc>=80?'Outstanding!':acc>=50?'Good Work!':'Keep Going!'}</div>
+      <div style="font-size:14px;color:var(--text2);font-family:var(--mono);margin-bottom:24px">${appState.fc.session.correct}/${appState.fc.session.total} correct • ${acc}% accuracy</div>
+      <button class="tb-btn primary" onclick="buildFCQueue(appState.fc.filter)" style="margin:0 auto">Study Again →</button>
+    </div>`;
+    return;
+  }
+
+  const w = WEEKS.find(x=>x.num===card.week);
+  arena.innerHTML = `
+    <div class="fc-wrap" onclick="flipCard()" id="fcWrap">
+      <div class="fc-inner ${appState.fc.flipped?'flipped':''}" id="fcInner">
+        <div class="fc-face fc-front">
+          <div class="fc-week-tag">Week ${card.week} — ${w?.title}</div>
+          <div class="fc-label">Question • Click to flip</div>
+          <div class="fc-q">${card.q}</div>
+          <div class="fc-hint">Difficulty: <span class="tag ${card.diff==='easy'?'tag-green':card.diff==='medium'?'tag-gold':'tag-red'}">${card.diff}</span></div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-week-tag">Answer</div>
+          <div class="fc-label">Explanation</div>
+          <div class="fc-a">${card.a}</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-controls" id="fcControls" style="${appState.fc.flipped?'':'display:none'}">
+      <button class="fc-btn fc-btn-hard" onclick="rateCard(1)">💔 Hard</button>
+      <button class="fc-btn fc-btn-flip" onclick="flipCard()">↺ Flip</button>
+      <button class="fc-btn fc-btn-med" onclick="rateCard(3)">⚡ Medium</button>
+      <button class="fc-btn fc-btn-easy" onclick="rateCard(5)">✓ Easy</button>
+    </div>
+    ${!appState.fc.flipped?`<div style="text-align:center;margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--text3)">Card ${idx+1} of ${total} • Click card to reveal answer</div>`:''}`;
+}
+
+function flipCard() {
+  appState.fc.flipped = !appState.fc.flipped;
+  const inner = document.getElementById('fcInner');
+  const controls = document.getElementById('fcControls');
+  if (inner) inner.classList.toggle('flipped', appState.fc.flipped);
+  if (controls) controls.style.display = appState.fc.flipped ? 'flex' : 'none';
+}
+
+function rateCard(quality) {
+  const card = appState.fc.cards[appState.fc.index];
+  if (!card) return;
+  sm2(card.id, quality);
+  appState.fc.session.total++;
+  if (quality>=3) { appState.fc.session.correct++; appState.fc.session.streak++; }
+  else appState.fc.session.streak=0;
+  appState.xp += quality>=3?10:2;
+  saveState();
+  if (appState.fc.session.streak>0&&appState.fc.session.streak%5===0) showToast(`🔥 ${appState.fc.session.streak} card streak!`);
+  appState.fc.index++;
+  appState.fc.flipped = false;
+  renderFC();
+  updateFCStats();
+}
+
+function updateFCStats() {
+  const s = appState.fc.session;
+  document.getElementById('fc-correct').textContent = s.correct;
+  document.getElementById('fc-acc').textContent = s.total>0?Math.round(s.correct/s.total*100)+'%':'—';
+  document.getElementById('fc-streak-val').textContent = s.streak;
+  document.getElementById('xpDisplay').textContent = appState.xp;
+}
+
+function studyCard(cardId) {
+  navigate('flashcards');
+  setTimeout(()=>{
+    const idx = appState.fc.cards.findIndex(c=>c.id===cardId);
+    if (idx>-1) { appState.fc.index=idx; appState.fc.flipped=false; renderFC(); }
+  },300);
+}
+
+// ====================================================================
+// QUIZ ENGINE
+// ====================================================================
+function renderQuizStart() {
+  const body = document.getElementById('quizBody');
+  body.innerHTML = `
+    <div class="quiz-mode-grid">
+      ${WEEKS.map(w=>`<div class="quiz-mode-card" onclick="startQuiz('week${w.num}')">
+        <div class="qmc-icon">${w.icon}</div>
+        <div class="qmc-title">Week ${w.num}</div>
+        <div class="qmc-sub">${w.title}</div>
+        <div class="tag tag-blue" style="margin-top:10px">${QUIZ_QUESTIONS.filter(q=>q.week===w.num).length} questions</div>
+      </div>`).join('')}
+      <div class="quiz-mode-card" onclick="startQuiz('all')">
+        <div class="qmc-icon">🧠</div>
+        <div class="qmc-title">Full Exam</div>
+        <div class="qmc-sub">All 5 weeks mixed</div>
+        <div class="tag tag-purple" style="margin-top:10px">Adaptive</div>
+      </div>
+    </div>`;
+}
+
+function startQuiz(mode) {
+  let pool = mode==='all'?[...QUIZ_QUESTIONS]:QUIZ_QUESTIONS.filter(q=>q.week===parseInt(mode.replace('week','')));
+  pool = pool.sort(()=>Math.random()-0.5).slice(0,10);
+  appState.quiz = { mode, questions:pool, current:0, score:0, answers:[] };
+  renderQuizQ();
+}
+
+function renderQuizQ() {
+  const body = document.getElementById('quizBody');
+  const q = appState.quiz.questions[appState.quiz.current];
+  if (!q) { showQuizResult(); return; }
+  const total = appState.quiz.questions.length;
+  const pct = appState.quiz.current/total*100;
+
+  body.innerHTML = `
+    <div class="quiz-container">
+      <div class="quiz-header">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--text3)">Q ${appState.quiz.current+1}/${total}</div>
+        <div class="quiz-track"><div class="quiz-fill" style="width:${pct}%"></div></div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--gold)">Score: ${appState.quiz.score}</div>
+      </div>
+      <div class="quiz-q-card">
+        <div class="quiz-q-label">
+          Question ${appState.quiz.current+1}
+          <span class="q-diff ${q.diff==='easy'?'qd-e':q.diff==='medium'?'qd-m':'qd-h'}">${q.diff.toUpperCase()}</span>
+          <span class="tag tag-blue" style="font-size:10px">Week ${q.week}</span>
+        </div>
+        <div class="quiz-q">${q.q}</div>
+      </div>
+      <div class="quiz-options">
+        ${q.opts.map((opt,i)=>`<div class="q-option" onclick="selectAnswer(${i})" id="qopt${i}">
+          <div class="opt-letter">${'ABCD'[i]}</div>
+          ${opt}
+        </div>`).join('')}
+      </div>
+      <div class="quiz-explanation" id="quizExp">${q.exp}</div>
+      <button class="quiz-next" id="quizNext" onclick="nextQuizQ()">Next Question →</button>
+    </div>`;
+}
+
+function selectAnswer(idx) {
+  const q = appState.quiz.questions[appState.quiz.current];
+  document.querySelectorAll('.q-option').forEach(o=>o.style.pointerEvents='none');
+  document.getElementById('qopt'+idx).classList.add('selected');
+  document.getElementById('qopt'+q.ans).classList.add('correct');
+  if (idx!==q.ans) document.getElementById('qopt'+idx).classList.add('wrong');
+  const correct = idx===q.ans;
+  if (correct) {
+    appState.quiz.score += q.diff==='easy'?10:q.diff==='medium'?15:20;
+    appState.xp += 15;
+  } else {
+    appState.quizStats.weakWeeks[q.week] = (appState.quizStats.weakWeeks[q.week]||0)+1;
+  }
+  appState.quizStats.total++;
+  if(correct) appState.quizStats.correct++;
+  appState.quiz.answers.push({q,correct,chosen:idx});
+  saveState();
+  document.getElementById('quizExp').style.display='block';
+  document.getElementById('quizNext').style.display='block';
+  document.getElementById('xpDisplay').textContent = appState.xp;
+}
+
+function nextQuizQ() {
+  appState.quiz.current++;
+  renderQuizQ();
+}
+
+function showQuizResult() {
+  const body = document.getElementById('quizBody');
+  const total = appState.quiz.answers.length;
+  const correct = appState.quiz.answers.filter(a=>a.correct).length;
+  const pct = total?Math.round(correct/total*100):0;
+  const emoji = pct>=90?'🏆':pct>=70?'⭐':pct>=50?'📚':'💪';
+
+  body.innerHTML = `
+    <div style="text-align:center;max-width:600px;margin:0 auto">
+      <div style="font-size:64px;margin-bottom:16px">${emoji}</div>
+      <div style="font-size:32px;font-weight:900;letter-spacing:-1px;margin-bottom:8px">${pct>=90?'Brilliant!':pct>=70?'Well Done!':pct>=50?'Keep Going!':'Review Needed'}</div>
+      <div style="font-size:14px;color:var(--text2);font-family:var(--mono);margin-bottom:28px">${correct}/${total} correct • ${pct}% • Score: ${appState.quiz.score}</div>
+      <div class="stats-row" style="margin-bottom:28px">
+        <div class="stat-card"><div class="stat-label">Correct</div><div class="stat-val" style="color:var(--green)">${correct}</div></div>
+        <div class="stat-card"><div class="stat-label">Accuracy</div><div class="stat-val" style="color:var(--gold)">${pct}%</div></div>
+        <div class="stat-card"><div class="stat-label">Score</div><div class="stat-val" style="color:var(--accent)">${appState.quiz.score}</div></div>
+        <div class="stat-card"><div class="stat-label">XP Earned</div><div class="stat-val" style="color:var(--accent2)">+${appState.quiz.score}</div></div>
+      </div>
+      <button class="tb-btn primary" onclick="renderQuizStart()" style="padding:14px 28px;font-size:14px">Try Another Quiz →</button>
+    </div>`;
+}
+
+// ====================================================================
+// KNOWLEDGE GRAPH
+// ====================================================================
+let graphCtx, graphCanvas2, graphAnim;
+
+function initGraph() {
+  graphCanvas2 = document.getElementById('graphCanvas');
+  if(!graphCanvas2) return;
+  graphCtx = graphCanvas2.getContext('2d');
+  graphCanvas2.width = graphCanvas2.offsetWidth;
+  graphCanvas2.height = 600;
+
+  appState.graph.nodes = GRAPH_NODES.map(n=>({
+    ...n,
+    px: n.x*graphCanvas2.width,
+    py: n.y*graphCanvas2.height,
+    vx:0, vy:0,
+  }));
+
+  graphCanvas2.onmousedown = gMouseDown;
+  graphCanvas2.onmousemove = gMouseMove;
+  graphCanvas2.onmouseup = ()=>appState.graph.drag=null;
+  graphCanvas2.onmouseleave = ()=>{ appState.graph.drag=null; appState.graph.hoveredNode=null; };
+  graphCanvas2.onclick = gClick;
+  graphCanvas2.onwheel = e=>{e.preventDefault();graphZoom(e.deltaY<0?1.1:0.9);};
+
+  if(graphAnim) cancelAnimationFrame(graphAnim);
+  animateGraph();
+}
+
+function gHitTest(mx,my) {
+  const {zoom,offset} = appState.graph;
+  for(const n of appState.graph.nodes) {
+    const sx=n.px*zoom+offset.x, sy=n.py*zoom+offset.y;
+    if(Math.sqrt((mx-sx)**2+(my-sy)**2)<n.r*zoom+8) return n;
+  }
+  return null;
+}
+
+function gMouseDown(e) {
+  const r=graphCanvas2.getBoundingClientRect();
+  const mx=e.clientX-r.left, my=e.clientY-r.top;
+  const hit=gHitTest(mx,my);
+  appState.graph.drag = hit?{type:'node',node:hit}:{type:'pan',lastX:mx,lastY:my};
+}
+
+function gMouseMove(e) {
+  const r=graphCanvas2.getBoundingClientRect();
+  const mx=e.clientX-r.left, my=e.clientY-r.top;
+  appState.graph.hoveredNode = gHitTest(mx,my);
+  graphCanvas2.style.cursor = appState.graph.hoveredNode?'pointer':appState.graph.drag?'grabbing':'grab';
+  if(!appState.graph.drag) return;
+  const {zoom,offset} = appState.graph;
+  if(appState.graph.drag.type==='node') {
+    const n=appState.graph.nodes.find(x=>x.id===appState.graph.drag.node.id);
+    if(n){n.px=(mx-offset.x)/zoom;n.py=(my-offset.y)/zoom;}
+  } else {
+    offset.x+=mx-appState.graph.drag.lastX;
+    offset.y+=my-appState.graph.drag.lastY;
+    appState.graph.drag.lastX=mx;
+    appState.graph.drag.lastY=my;
+  }
+}
+
+function gClick(e) {
+  const r=graphCanvas2.getBoundingClientRect();
+  const n=gHitTest(e.clientX-r.left,e.clientY-r.top);
+  if(n){
+    const gi=document.getElementById('graphInfo');
+    document.getElementById('giTitle').textContent=n.label;
+    document.getElementById('giTags').innerHTML=(n.tags||[]).map(t=>`<span class="tag tag-blue">${t}</span>`).join('');
+    document.getElementById('giBody').textContent=n.info||'';
+    gi.style.display='block';
+  }
+}
+
+function graphZoom(factor) {
+  appState.graph.zoom=Math.max(0.3,Math.min(3,appState.graph.zoom*factor));
+}
+
+function resetGraph() {
+  appState.graph.zoom=1; appState.graph.offset={x:0,y:0};
+  appState.graph.nodes.forEach(n=>{
+    const orig=GRAPH_NODES.find(o=>o.id===n.id);
+    n.px=orig.x*graphCanvas2.width; n.py=orig.y*graphCanvas2.height;
+  });
+}
+
+function togglePhysics() { appState.graph.physics=!appState.graph.physics; showToast('Physics '+(appState.graph.physics?'ON':'OFF')); }
+
+function animateGraph() {
+  if(!graphCtx||!graphCanvas2){return;}
+  graphAnim=requestAnimationFrame(animateGraph);
+  const W=graphCanvas2.width,H=graphCanvas2.height;
+  const {zoom,offset,nodes,physics,drag,hoveredNode} = appState.graph;
+
+  graphCtx.clearRect(0,0,W,H);
+  graphCtx.save();
+  graphCtx.translate(offset.x,offset.y);
+  graphCtx.scale(zoom,zoom);
+
+  // Physics
+  if(physics&&!drag) {
+    nodes.forEach((a,i)=>{
+      nodes.forEach((b,j)=>{
+        if(i>=j) return;
+        const dx=b.px-a.px,dy=b.py-a.py,dist=Math.sqrt(dx*dx+dy*dy)||1;
+        const force=3000/(dist*dist);
+        const fx=(dx/dist)*force,fy=(dy/dist)*force;
+        a.vx-=fx;a.vy-=fy;b.vx+=fx;b.vy+=fy;
+      });
+    });
+    GRAPH_EDGES.forEach(([aId,bId])=>{
+      const a=nodes.find(n=>n.id===aId),b=nodes.find(n=>n.id===bId);
+      if(!a||!b) return;
+      const dx=b.px-a.px,dy=b.py-a.py,dist=Math.sqrt(dx*dx+dy*dy)||1;
+      const force=(dist-160)*0.004;
+      const fx=(dx/dist)*force,fy=(dy/dist)*force;
+      a.vx+=fx;a.vy+=fy;b.vx-=fx;b.vy-=fy;
+    });
+    nodes.forEach(n=>{
+      if(drag?.node?.id===n.id) return;
+      n.px+=n.vx;n.py+=n.vy;
+      n.vx*=0.82;n.vy*=0.82;
+      n.px=Math.max(n.r+10,Math.min(W-n.r-10,n.px));
+      n.py=Math.max(n.r+10,Math.min(H-n.r-10,n.py));
+    });
+  }
+
+  // Edges
+  GRAPH_EDGES.forEach(([aId,bId])=>{
+    const a=nodes.find(n=>n.id===aId),b=nodes.find(n=>n.id===bId);
+    if(!a||!b) return;
+    const isHL = hoveredNode&&(hoveredNode.id===aId||hoveredNode.id===bId);
+    graphCtx.beginPath();
+    graphCtx.moveTo(a.px,a.py);
+    graphCtx.lineTo(b.px,b.py);
+    graphCtx.strokeStyle=isHL?'rgba(108,140,255,0.5)':'rgba(108,140,255,0.1)';
+    graphCtx.lineWidth=(isHL?2:1)/zoom;
+    graphCtx.stroke();
+  });
+
+  // Nodes
+  nodes.forEach(n=>{
+    const isHov=hoveredNode?.id===n.id;
+    const color=n.color;
+    if(isHov||n.type==='core'){
+      const grad=graphCtx.createRadialGradient(n.px,n.py,n.r*0.5,n.px,n.py,n.r*3);
+      grad.addColorStop(0,color+'35');
+      grad.addColorStop(1,'transparent');
+      graphCtx.beginPath();
+      graphCtx.arc(n.px,n.py,n.r*3,0,Math.PI*2);
+      graphCtx.fillStyle=grad;
+      graphCtx.fill();
+    }
+    graphCtx.beginPath();
+    graphCtx.arc(n.px,n.py,n.r,0,Math.PI*2);
+    graphCtx.fillStyle=color+'20';
+    graphCtx.fill();
+    graphCtx.strokeStyle=isHov?color:color+'70';
+    graphCtx.lineWidth=(isHov?2.5:1.5)/zoom;
+    graphCtx.stroke();
+    graphCtx.beginPath();
+    graphCtx.arc(n.px,n.py,n.r*0.35,0,Math.PI*2);
+    graphCtx.fillStyle=color;
+    graphCtx.fill();
+    const fs=Math.max(8,Math.min(12,n.r*0.75))/zoom;
+    graphCtx.font=`700 ${fs}px Inter, sans-serif`;
+    graphCtx.fillStyle=isHov?'#fff':'rgba(232,234,246,0.85)';
+    graphCtx.textAlign='center';
+    const lbl=n.label.length>14?n.label.substring(0,12)+'…':n.label;
+    graphCtx.fillText(lbl,n.px,n.py+n.r+fs+4);
+  });
+
+  graphCtx.restore();
+}
+
+// ====================================================================
+// ANALYTICS
+// ====================================================================
+function renderAnalytics() {
+  const body = document.getElementById('analyticsBody');
+  const mastered=getMastered();
+  const total=FLASHCARDS.length;
+  const acc=getAccuracy();
+  const due=getDue();
+
+  body.innerHTML = `
+    <div class="stats-row" style="margin-bottom:28px">
+      <div class="stat-card"><div class="stat-label">Total Mastered</div><div class="stat-val" style="color:var(--accent)">${mastered}/${total}</div><div class="stat-change up">↑ ${Math.round(mastered/total*100)}%</div></div>
+      <div class="stat-card"><div class="stat-label">Accuracy</div><div class="stat-val" style="color:var(--gold)">${acc!==null?acc+'%':'—'}</div><div class="stat-change neutral">all-time</div></div>
+      <div class="stat-card"><div class="stat-label">Cards Due</div><div class="stat-val" style="color:var(--accent2)">${due}</div><div class="stat-change neutral">review now</div></div>
+      <div class="stat-card"><div class="stat-label">Total XP</div><div class="stat-val" style="color:var(--green)">${appState.xp}</div><div class="stat-change up">↑ earned</div></div>
+    </div>
+    <div class="g2">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;font-family:var(--mono)">Week Mastery</div>
+        ${WEEKS.map(w=>{
+          const cards=FLASHCARDS.filter(c=>c.week===w.num);
+          const m=cards.filter(isMastered).length;
+          const r=cards.filter(c=>appState.cardData[c.id]?.total>0).length;
+          const pct=cards.length?Math.round(m/cards.length*100):0;
+          return `<div class="stat-card" style="margin-bottom:10px;cursor:pointer" onclick="navigate('week${w.num}',${w.num})">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div style="font-weight:700;font-size:14px;color:${w.color}">${w.icon} Week ${w.num}: ${w.title}</div>
+              <div style="font-family:var(--mono);font-size:13px;color:${w.color}">${pct}%</div>
+            </div>
+            <div class="wc-bar"><div class="wc-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,${w.color},${w.color}80)"></div></div>
+            <div style="font-size:11px;color:var(--text3);margin-top:5px;font-family:var(--mono)">${r} reviewed • ${m} mastered</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;font-family:var(--mono)">Weak Areas</div>
+        ${Object.entries(appState.quizStats.weakWeeks||{}).sort((a,b)=>b[1]-a[1]).length===0
+          ?`<div style="text-align:center;padding:40px;color:var(--text3)"><div style="font-size:32px;margin-bottom:8px">✓</div><div>No weak areas detected yet!</div><div style="font-size:12px;font-family:var(--mono);margin-top:4px">Take some quizzes to track performance</div></div>`
+          :Object.entries(appState.quizStats.weakWeeks||{}).sort((a,b)=>b[1]-a[1]).map(([w,c])=>{
+            const wk=WEEKS.find(x=>x.num==w);
+            return `<div class="adapt-card" style="margin-bottom:10px" onclick="navigate('week${w}',${w})">
+              <div class="adapt-icon">⚠️</div>
+              <div><div class="adapt-title">${wk?.icon||''} Week ${w}: ${wk?.title||''}</div><div class="adapt-sub">${c} missed questions</div></div>
+              <div class="adapt-action">→</div>
+            </div>`;
+          }).join('')}
+        <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:20px;margin-bottom:14px;font-family:var(--mono)">Quiz Stats</div>
+        <div class="stat-card">
+          <div style="display:flex;justify-content:space-between">
+            <div><div class="stat-label">Total Quiz Questions</div><div class="stat-val" style="color:var(--accent);font-size:24px">${appState.quizStats.total}</div></div>
+            <div><div class="stat-label">Correct</div><div class="stat-val" style="color:var(--green);font-size:24px">${appState.quizStats.correct}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ====================================================================
+// SEMANTIC SEARCH
+// ====================================================================
+const SEARCH_INDEX = [];
+// Build from content
+WEEKS.forEach(w=>{
+  w.topics.forEach(t=>{
+    const text = t.body.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+    SEARCH_INDEX.push({ title:t.title, preview:text.substring(0,120)+'...', type:'topic', action:()=>navigateToTopic(w.num,t.id), tags:t.tags, weekNum:w.num });
+  });
+  SEARCH_INDEX.push({ title:`Week ${w.num}: ${w.title}`, preview:w.subtitle, type:'week', action:()=>navigate('week'+w.num,w.num), tags:[], weekNum:w.num });
+});
+FLASHCARDS.forEach(c=>{
+  SEARCH_INDEX.push({ title:c.q, preview:c.a.substring(0,100)+'...', type:'card', action:()=>studyCard(c.id), tags:[`week${c.week}`,c.diff], weekNum:c.week });
+});
+GRAPH_NODES.forEach(n=>{
+  SEARCH_INDEX.push({ title:n.label, preview:n.info?.substring(0,100)+'...', type:'concept', action:()=>navigate('graph'), tags:n.tags||[], weekNum:null });
+});
+
+// Semantic keyword map
+const SEMANTIC = {
+  'legitimacy':['weber','authority','power','legitimate'],
+  'justice':['rawls','nozick','sandel','fairness','distribution'],
+  'power':['weber','lukes','foucault','authority','state'],
+  'evil':['eichmann','arendt','banality','holocaust','milgram'],
+  'democracy':['aristotle','plato','rousseau','elections','vote'],
+  'ideology':['marxism','capitalism','socialism','liberalism'],
+  'elites':['mosca','pareto','michels','oligarchy','ruling class'],
+  'moral':['haidt','foundations','ethics','utilitarianism'],
+  'kazakhstan':['nazarbayev','alash','tokayev','zhuz','steppe'],
+  'obedience':['milgram','stanford','authority','eichmann'],
+};
+
+function handleSearch(val) {
+  if(val.length<2){hideSR();return;}
+  const lower=val.toLowerCase();
+  // Expand semantically
+  let terms=[lower,...Object.values(SEMANTIC).flat().filter(t=>lower.includes(t))];
+  Object.entries(SEMANTIC).forEach(([k,v])=>{if(v.some(t=>lower.includes(t)))terms.push(k);});
+
+  const results=SEARCH_INDEX.filter(item=>{
+    const haystack=(item.title+' '+item.preview+' '+item.tags.join(' ')).toLowerCase();
+    return terms.some(t=>haystack.includes(t));
+  }).slice(0,8);
+
+  const sr=document.getElementById('searchResults');
+  if(!results.length){sr.innerHTML='<div class="sr-item" style="color:var(--text3)">No results found</div>';sr.classList.add('show');return;}
+  sr.innerHTML=results.map((r,i)=>`<div class="sr-item" onclick="window._srActions[${i}]()">
+    <span>${r.title.length>45?r.title.substring(0,43)+'…':r.title}</span>
+    <span class="sr-tag">${r.type}</span>
+  </div>`).join('');
+  window._srActions = results.map(r=>r.action);
+  sr.classList.add('show');
+}
+
+function showSR(){if(document.getElementById('sideSearch').value.length>=2)document.getElementById('searchResults').classList.add('show');}
+function hideSR(){document.getElementById('searchResults').classList.remove('show');}
+
+// ====================================================================
+// FOCUS MODE
+// ====================================================================
+function openFocus() {
+  if(appState.currentWeek) openFocusWeek(appState.currentWeek);
+  else {
+    document.getElementById('focusTitle').textContent='Focus Mode';
+    document.getElementById('focusBody').innerHTML='<div style="color:var(--text2);font-size:15px">Navigate to a week first, then use Focus Mode for distraction-free reading.</div>';
+    document.getElementById('focusOverlay').classList.add('show');
+  }
+}
+
+function openFocusWeek(weekNum) {
+  const w=WEEKS.find(x=>x.num===weekNum);
+  if(!w) return;
+  document.getElementById('focusTitle').textContent=`${w.icon} Week ${w.num}: ${w.title}`;
+  document.getElementById('focusBody').innerHTML=w.topics.map(t=>`
+    <div style="margin-bottom:32px">
+      <div style="font-size:20px;font-weight:800;margin-bottom:12px;color:${w.color}">${t.icon} ${t.title}</div>
+      <div style="font-size:15px;line-height:1.9;color:var(--text2)">${t.body}</div>
+    </div>`).join('<hr style="border:none;border-top:1px solid var(--border);margin:20px 0">');
+  document.getElementById('focusOverlay').classList.add('show');
+}
+
+function closeFocus() { document.getElementById('focusOverlay').classList.remove('show'); }
+
+// ====================================================================
+// THEME
+// ====================================================================
+function toggleTheme() {
+  appState.theme = appState.theme==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',appState.theme);
+  const btn = document.getElementById('sb-theme');
+  btn.querySelector('.sb-btn span:last-child').textContent = appState.theme==='dark'?'Dark Mode':'Light Mode';
+  btn.querySelector('.sb-icon').textContent = appState.theme==='dark'?'🌙':'☀️';
+  saveState();
+}
+
+// ====================================================================
+// BACKGROUND CANVAS
+// ====================================================================
+function initBG() {
+  const canvas=document.getElementById('bgCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+
+  const particles=Array.from({length:60},()=>({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    r:Math.random()*1.2+0.3,
+    vx:(Math.random()-.5)*.18,
+    vy:(Math.random()-.5)*.18,
+    o:Math.random()*.3+.05,
+  }));
+
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    // Grid
+    ctx.strokeStyle='rgba(108,140,255,0.025)';
+    ctx.lineWidth=1;
+    for(let x=0;x<canvas.width;x+=70){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
+    for(let y=0;y<canvas.height;y+=70){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();}
+    // Particles
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;
+      if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(108,140,255,${p.o})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+  window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight;});
+}
+
+// ====================================================================
+// CURSOR GLOW
+// ====================================================================
+function initCursorGlow() {
+  const cg=document.getElementById('cursorGlow');
+  window.addEventListener('mousemove',e=>{
+    cg.style.left=e.clientX+'px';
+    cg.style.top=e.clientY+'px';
+  });
+}
+
+// ====================================================================
+// TOAST
+// ====================================================================
+function showToast(msg,dur=2500) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+// ====================================================================
+// KEYBOARD SHORTCUTS
+// ====================================================================
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='Escape'){closeFocus();}
+  if(e.key==='f'&&appState.currentPage==='flashcards'){flipCard();}
+  if(e.key==='1'&&appState.currentPage==='flashcards'){rateCard(1);}
+  if(e.key==='3'&&appState.currentPage==='flashcards'){rateCard(3);}
+  if(e.key==='5'&&appState.currentPage==='flashcards'){rateCard(5);}
+  if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();document.getElementById('sideSearch').focus();}
+  if(e.key==='/'&&!e.ctrlKey){e.preventDefault();document.getElementById('sideSearch').focus();}
+});
+
+// ====================================================================
+// STREAK TRACKING
+// ====================================================================
+function updateStreak() {
+  const today=new Date().toDateString();
+  const last=localStorage.getItem('politica_last');
+  const streak=parseInt(localStorage.getItem('politica_streak')||'0');
+  if(last!==today){
+    const yesterday=new Date(Date.now()-86400000).toDateString();
+    appState.streak=last===yesterday?streak+1:1;
+    localStorage.setItem('politica_streak',appState.streak);
+    localStorage.setItem('politica_last',today);
+  } else {
+    appState.streak=streak;
+  }
+}
+
+// ====================================================================
+// INIT
+// ====================================================================
+window.addEventListener('load',()=>{
+  loadState();
+  updateStreak();
+  if(appState.theme==='light'){
+    document.documentElement.setAttribute('data-theme','light');
+    document.getElementById('sb-theme').querySelector('.sb-icon').textContent='☀️';
+    document.getElementById('sb-theme').querySelector('span:last-child').textContent='Light Mode';
+  }
+  initBG();
+  initCursorGlow();
+  buildSidebar();
+  renderHome();
+  document.getElementById('xpDisplay').textContent=appState.xp;
+  showToast('⌨ / to search • Esc focus mode • F to flip cards');
+});
+</script>
+</body>
+</html>
